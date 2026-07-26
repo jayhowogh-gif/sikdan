@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>내 식단</title>
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAANT0lEQVR42u2dbWxc1YGGn3PvfGB77AlxcOyEAFah29akygaRKmkIKtCUKsuPLdJuaSEBpAraVdUWRahC7Yq2/EIRpWrVBiEVCCxsq8L+oFHbiLIqBachm0AV0lSlkpMmwR9JTDwef83MvWd/XI/zZUOc+OPeM+/zJ5EVx/bcx++859xzzzHEgGJxwCISTy6XN/P9PRgJLFwS3Ehi4ZLcRhILl+Q2Elm4JLYnmYVLkwFGIguX0tqTzMKltDYSWbiU1p5kFi6ltSeZhUtSe5JZuCS1J5mFS1J7klm4JLUnmYVLUnuSWbgktaeXSbiEp3QWLqW0J5mFS1Krcgj3K4fSWSQ1pT3JLFySWpVDuFs5lM4i6SmthBbuDwqFSLzQqhvChdqhhBaqHELEWmjVDeFK7VBCC1UOISS0EHOAUX8WSmghJLQQEloICS0ktBASWggJLYSEFkJCCwkthIQWQkILIaGFkNBCQotYUA7LhDYEILABlbCiF0VCxxtro+XoVXFPpxSU8Ex0iXzj4xt/ys8XESm9BHNLaMMJSQGMiQ5N3dW/i9ZsK2AYDoboKnbxlb/fjy1YsmGWsUvGwIPvtz/MjYvXkTEZAgIGSgWuW7jylOBYzMwd4Z449MTKHItcDsukvTRb/voYhfIAKZOmFJZ4qv5pwiMhtmjxlnqEPSGEwBikvBQVKtFB1g1gcgbbZzGLDabJcPvwF1iYuZQNSzawqvn6mn6dJfQs14lqAu8f2E9HvoPVOz5NY6qRfQ3vRFIuNNgBC2Pg4WEwBDYYvzqT/adgPINvfAIbYEML9WCaDHXH68inm1jbspYfX/ejie49WVWR0OK8OVuil4/+mvt6vkrjezkKzYN4vR6BCaIENpGkM9ISfCAEc5nha033893l35l4R5DQ4oLpHummra6NOzs3AvDKyd9HA5ZSioqtzJzAH3Rh2wyfs+vpHu3mieu3clXuSgktpp/Ke/r3smH3bbSGi+lbdAx71GJ9C/M042baDNcMXcN/rX6WZfWXS2hx/hwePsL6V2/lZN1J/EF/ztJ46hIffW2z0HBNpTakltAz0JO//eeHeP7QC9R5dRTqC9EgLwZUB45QO1LrxsoFUr1r9+iBLTwzuI2SLTEQDMRG5uJokZRJURwuRmHdb3k39S5f3nkXB4uHJLQ4Re9oL5959Wb+/Y07+OHJx7HHbDRjERIbma/KX8UrN+3gPzq+RrF4mtQN73Lf7vsph+VT04MOoTuF06RvtI+7OjfRlTtIV89BLPFqbMXRIlc2Xcmzq59hRetKfrJwJcOVIZ7a/wy5xhy229LW2ubsVJ4Sepoy39m5kX3pd7A9NnbrKKoyP7dmG2uXrmNoqEAQlvj5jU/z2fZbJm7y/M7s4Af7HpHQtUrn8U66R7rZ9Kd7I5mPj4tsYizzcCEaGF6S4aW//4pX+/6XUliKqke35aeFrXx9zzdUOWqN5w+9wOaBB0l3pSldWjolM/GXuaGhif/+2/PctXMTQRhQl66b+Bx7zPJ69vXo7w4taFJCf4jMD/xtM+E/QgIC7IlkylyxFXLp3DlXfqBc4M0Tu51anSehP0RmxoAysVxcf94yp3LnfnIAI4tG2P7ednXoWpM5jlyUzNXaUbD0l96X0JI5+TIDMAwv1r/Env69zjz5IqFrVWaiddW2YMlnmiam9CS0ZE6kzBCt9bC9Fh93HgCQ0DUqM0QLrEyLoWRLEloyJ1tmABtabNHyh97XnLmeNb18tJZlPiPS6qH7liMENiDlJfteW83eKew83snmgQdrW2aIHgIIo+0UXLjBUrNCtze0k+5KExBEWwTUosxAihT+qD8xSFSHTiB9o33cu+srlC4tuXcHcJpUwgpj3hgw+e5NEjoBMt/ZuZG3/beTvTZjBmQGIBvt6TFUHnJiwX9NVY7e0V7u6tx05hLQWpbZRpH25NVbaUg3OHGNa0Lo6s6d//rH2+nKHcT2SOaJt+hWj/ZcuzPXuiYqh298sn6WZfXLoGc8mSQzvvEJj4bU+w0SOmk8emALr3l/jJ4BNJI5ahwWkzPx+w2X0B/Mt//8ED888XjsqsZ8ygwQEuJd7tEz1uPEDIfzQldH7c8feiF2MxrzLTM2muG4Z/huVjevPmPPagkd4+58ePgIdV6dZD4bAyZvyHiZyG+th44/e/r3sv7VWynUF2K1Ccy8yzye0LbfUrHRfX9X1kM7OW0X2IC+0T427L4NU2ditT1XLGQejzLTYmhK55269k4mtG982uraaA0X4w/6knmSdPatz/Kha9n8sQckdJypdsE7OzfSt+hYtKWtZD6nP4eLQwYrg2ccHafKEUNO74L2qJ3f/ZnjKDOQMikaTtSz87Y3nHt3drJyvHz017xy8vfRzvmS+RwqmQqDS4rsH9jvVDo7l9ChDTlQOMB9PV8dv3KSeaor/kTrz+jIdyihY/3DGI+OfAeN7+VIlVKSeZLBoAkMtyy4mduW/ouLb87uCB3akHJYZvWOT1NoHpy3wWBsZR4fDJql5pwBtISOaTqnvTSNqUa8Xm9e1tvEWubxwWDL8ct4bs22cwbQEjqGbPnrY+xreCc61NJI5rMJGgN6vF66R7qdPI7COaEL5QFsn53z29xJkNnkDQtGFrD9+pdpq2tz9rhkJ2Y5qmdqp0w6Oju7z0rms2KrabiJHTf91vlzCp1I6GoXLIWlaN2GlcxnMxKOsKz+cmerhlMJHdqQXf27eKr+6WjjGCOZz/iFbzZ8qfEOAGerhlNCe8ajNdtKeCTEwyOc5RKdKJlbDd9a8E0e/PhmagGHBoUGW5z9w28SI7MFg2FdeEPNyOyU0MPBEN5Sb1Y7YpKSGQO0wuHhw4wFY853Z+eE7ip2EfaEkrnq8yLD8pFr+Z8bXiTrZ53vzhM/d9K30y2HZUpBias7/wlbtDALe3dfsf9Nhv7588mSuXwtz63ZRsslLdQSiU9o3/g0pBuwBRvNcMyCzAANb/0mGTI3G1YEK2pSZieErj5+nw2zM75Zd1XmKh0PHYi1zCkvReb9DD//1JM1KbMTQlcHO2OXjM3oPs9ny1xl1SNHYykzQMWvUG4v0zXURa2SeKGttdEySI8Zu6EylcwA373nrVjKTBrIwpb8o6xZtEZCJ5WUl8IYw/fbH4YGLvq2d5JlfuyjW/jSlXdQyzgzbXfj4nWYnMF4RjJL6OSTMRlsn73g+VbJLKHjNTgkwCw2F3RHTDJL6NgNDAdKBUyTwYZWMkvoZGOM4bqFK7l9+AtQL5kltCMszFyKaTKSWUK7wYYlG6g7Xge+WzKnvJRkrjWhLZZVzdeTTzd94EOySZPZNBt8fLwrPMlcS0JXF/avbVmLucy4IfMiw4pwBX9a/wa/WvILyXw+r1nSl49Oxg/2PcJPh7Ziu+15yfy9e/fxxc4vE8TkSRNMbS8BldCTcPfOe/ltz+/AwhV/mVrmv3zkE9Rl6xipjJBLx+AZQAy0wvIRyXxB4w3XfqDABoQ2pHu0G9NmWPbKrin/7T86VpEjh8HEQ+bW6BnAw8XDPHvDM5JZCX2Kg8VD/NvjqQ+UOU6jGNNs+FZz9HT2WDBG1s/KzloeFJ5NEmQ2eUPez5MxGTY1bpx4OnumH1RQ5Ug4qx45OrXMn5hHmccHfCmTImgMWDC8YNLtuWrlgVYl9EXKfPiWT83fERUpMJ7Bu9xjUbYZW7E8t2ZbTWzPJaEvgje/s3TSj//ymxU+ObKcW1s/h2mbA6vHRyYpk4Is4MPNLTdxU/kzvP35vby17v+4buFKJbIGhdNP6qrk5bBM2ktH89SFrdhj449uBTMksBn/04vOAQwXhzSdaGRwSZEnWn92xjEQgQ0ksoSevtSnJ/bpEn19zzd4ve91BsoFRhaNRNsgDEe1wDc+gQ2ipahm6vT1jY/FRnvpZaNBnu23mBbD8qFrGawMsnP9G+wf2D9xQE91618hoWenopzYzfb3ttNfep8X61/CFiy2N5LSFi0MRQKnSFEJK1F98MBr9QiPhphc1IvvGb6bjJehYss0pfNs/tgDE+8IoQ0ntlsQEnoWa+6Zmzvu6d9LPtOEj0/JlvhD72v8Z9fDEEJ2NMuYN4ZpMjx59Vbac+3U+9FTuT1jPaxuXn3O/y+RJfT8Cj5JHTj7Y0PlIRrSDZOKqzqhWY54/XZPImNgg4lptdCGZPzMuS/ieApL5vlHt6Q+7AU67a6dZzxVCCW0EBJaCAkthIQWEloICS2EhBZCQgsJLYSEFkJCCyGhhZDQQkILkXShc7m8FvEKJ8jl8lrcK1Q5hJDQQsyZ0OrRwoX+rIQWqhxCJEJo1Q6R9LqhhBaqHEIkRmjVDpHkuqGEFu5XDqW0SGo6T5nQklokUWZVDuF+5VBKi6Sm84cmtKQWSZJZlUPUTuVQSoukpfN5J7SkFkmQeVqVQ1KLuMs87Q4tqUWcZb6gQaGkFnGV+YKEltQirjJfsNCSWsRRZpj8aPZpo9NoxXyLfNEJrbQWcZN5xhJaaS3iEoZe3L9BIZnnNaGV1mI+Q2/O0lRyS+K5+DrzUg8ktyR2SmgJLoFni/8HKxpnbFl3qB8AAAAASUVORK5CYII=">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAEpElEQVR42u2bTWhcVRTHf+fdl6+Z0SRmJI0koYWK4EhJjWmokI2FQl1UNyq0RZHYhUUQNyXWktYSSigFddMuSl1IUqyI0C4FFxpQmtA2FKcuWmi0sUkxJkYyk2Rm7rsuJjNNmkk7SV7GNx9n++a9ub//Ofece87jCauwmZlpQx5YIFAt2f5WCgV6rWJYhQyfDYMUKni20WAVC/xKbFaxwK/EaFHkZhWT9zOxWsUG/7AIpS1Q7AJIMYZ/KQJKApQE8L4AxpjiESDhJHCMszQ7i6SvbaQYthcEsK0Hyzhz6yzRxCwxJ8aRUNeSawVZBi+NXubojW5sUWyqamC4chgzYVBbFa33X+ROZAS/7aO9rp0vWj/LbwG00ShRAPSN9FNbXkvn0EEkIJiIQWmFFo0gD8K+CpgDeVr4oOYQn4SO5K8AE/MTBCuCHL7eRb//AjqsoTIJmMx8ZBzROMZBWYp4XZyPnvrQVRFyJkB4Osyugd00lTUxWjOKuWeSnubRf+8Yh+hMlLeee5OLv3+DVa94N/COa9vByhX8gZ/fRnzC2OwY5p5ZcHgW8NEox9q6+fqVi3zX8S1lkzaDk4OulUorV/DjFfcx04aESWR1Xxq+tZvjL30KcfjprwHmZZ6ZeCSdUzxdBh+Gz9ZS8Mdbuzm2AP/eL52cv/klgUCALf7Ny8qn5yJgo+ABrtZf42S415VtYOUbvIigb2vKrfIlJ0ZPbAFtNFOxKXYN7EZ84jp8KnFKUPDZVd6rAkoUwYogTWVNqH+V6/AYUEbRMtfCoWff92YZPHy9i9Ga0VVn+8fCkzwkaaUZnx1L3+spAfpG+un3X0jXeVfhUxr4hcRC+fOcALXltehw8iy/EfBUgpkx9Gw74b0yeGn0Mp1DB5OLzPKEtyrPIzAH59vO8VrjXu8MRBJOcq8fvdGNBORBY+Om5xeyvwoppmJT3poIWZJ8hC0KEzEbAg8gzwj7I/s4sHm/NwXYVNWA0oqVon898LbYNP7TyKntvd6cCZ65dZbhymG06Iz9fHN4cM3wAPpJzd34XSbmJ1xpgFwXIJqYxUyYjNm/OZxsXZ8fubkmeKkWNs3X80PH9wQrgumJkicESDUiMSeG2qqWNSYp+JSFPv5tTfB9L39FqDrk7aHo3h9fZ3ByaEV4gJ17TnsK3tUyeCcykhxg5hG8KwKk9qTf9sHc+uBtsXMK74oAqX68va6d5l+Xw3e8+vnjT3gLdb6hqgETNTmDdzUH7Oj5c/nD294gfD9M4ImlLW26WCyMxFVIsT+yj1Pbe9Oj81yZq2PxxSL88cIOynxlxCPxdKQYDMootNKIXzAzhvNt55iKTaVPeItfnuSdACkRdu45zZW/rxBJRNni38zV+mvo2xoJCi1zLYzPjpEwmp5tJ1xtbDwhQCY7Ge6l3CrHZ1e5NsnxvADGGLTRGXt2xzg4xtnwN7/Z2IatQESwxU6LsXh6a4mVbqL+b8vJKtY7us57AbxsJQGKXoDVfGBUaBYIVEspAkoCsLrv7Aop/JdEQDGJsJi1tAVWUqYYvJ8xAgpZhExsj4QtlK9JHuVUa603FgL8YyMgXyNiNY77D1nG0hQGwIfbAAAAAElFTkSuQmCC">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%EB%82%B4%20%EC%8B%9D%EB%8B%A8%22%2C%22short_name%22%3A%22%EB%82%B4%20%EC%8B%9D%EB%8B%A8%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f4f4f1%22%2C%22theme_color%22%3A%22%232a78d6%22%2C%22start_url%22%3A%22.%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage/png%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAANdElEQVR42u2dfYwd1XmHn/fMvftx77V314v3w8amhTihMkT%2BAyMaMFVS6o9AwU1kt2qIqrZJIFWlqkoEqC2KqqZSSNP/KppEUaQGEzVBSiAxwbiEVBgKsmmNwChVF6wEY%2B8HrNcfd%2B9d770zp3/M7nptY%2B%2BHd713Zn6PZWmv5F2tZ57fed8zM%2BeM0WCUyyc9IrWUSm3WSL%2BPSXaR5VCYpBdZDoNJfJHlIJjEF1kOgkl8keUgmMQXWQ6Ck/wiSSy0YybxRZargZP8IsvVwEl%2BkeUQOMkvshwCJ/lFlkPgJL/Icgic5BdZDoGT/CLLIXCSX2Q5BE7yiyyHwOkwiSzjNPqLLFcBJ/lFlkOgFkioBdLoL7JaBVQBhCqARn%2BR1SqgCiBUATT6i6xWAVUAoQqg0V9ktQqoAghVACEyHQC1PyKrbZAqgFAFEEIBEEIBECJbmCbAQhVACAVACAVACAVACAVACAVACAVACAVACAVACAVACAVACAVACAVACAVACAVACAVALB6hD4l8NPW5FtWmvq5HdbyPl3Z4PPWorgOmACQPjz9H8umU62VCH059Hp8WgOlfA5yonTj353qte/ogcjoEDSK%2B95gZhmFmAPzwnScoBAUCCzhw/FX%2BdfSbEIIf8tgywzqMaCCCENwqhy97/IjHVhhWMr5c%2BBLXla5lY%2BdGVrX26iB/AFoS2UDsPvo0u379OIbR0dTOk60/IeqLsC7DVzycBjzkXI7IR0REBASYM%2BpRHTMjICAkjEf8IrhOx7qRdawpXM2mrtu470Nf0IFWAJaWyEc4c7w%2B8gbFpiJfO/QIPzv2DGE%2BxAoGHvwpDwbOu7Mtkc25n4ppib/Xmo1llRI9rb288Lu/0IlQAJaOt8uHufW5TdBMLP1I3P9PSevnIfyMZxsCHxB1R9yVu5PVhVVsaN/A9qvv0RxAXBkeOPgQe/qfZdyPY8sNd9IRjoUfKOsizLAJCWEQflrYjVUM3%2Bcp5or8Xs8dqgBiYalFNfIuT3%2B1n2f79zIWjfH3g/%2BAfz9ubwiXeuYNFIAqPPbb/5bJECgAi8hAdYCe1h42P7%2BVQ51vEvVHUG3AX7Q1uyFQABaJx371OA8MPUj3cBeDy4fwg37xWhuFQAFoJH505Mf8xf/%2BJYyDG3dERA33O45H4wQWEFiQ6RAoAAvI5ue3Mjx%2BnKO5ozAG1Brz9yyPlVm7fC2rW1fx8ruvUFpWuiAE39z4aCauDulRiAXiz175HG%2B0HKK/2g/lxpb/muXXsPt3nuK/trzMHb9xB%2BXR8tl/UAHrMF478VomzpsCsEDyPxPtwQ/6uN3xjS3/ro99jxu7NoDBro99j9//zbsoj5Wn5ij%2BjOdo5ZgCIC7OC%2B/t4xeD/8lfvfrXU/I3MtPlv2317YxWTjE6forutl4%2BveZTFJoL2OQMvQK7609z%2B88/nvrzqBth82Dfey%2By85U/ghawnOFPJE9%2BgGJxOf/%2Bf9/nz/d/nshHFHPFsyPjoGMg368KIC6U/49fuheawZVd4uX/7Mt/QujDc%2BQHCC3kdKHMt976tgIgzpW/VqjBKA15eXOu8td9nVKudOE3%2B3gusG/oxfhjStcTKADzlL/RuSz5p4XgSOVdjlX7p9YoKACSPxvyA4xBX0cfB4YPaBIs%2BTMm/wTRcMTbxcOpPb%2B6Eyz5Z24TrnG8vv4g7fl2ci5dY6YqgOS/9Ahphi97Ops7NQeQ/NmSHyAgwB/3TCzXVwAkf3bkh3gFmXUY3vtUXgpVACT/JfHeYyWjGo6dsyeRApAyXnhvHzte%2BUPJf/4k0eWIjkUUcq2pmwArANNLfRRCC7hRJ/mnV4DIQ5De864ATPDkkaewnKX78YZ5zgFcj2O0XjlnL9K0oMugTHuePwUPti2k/PEI6fAjnmKuoAqQavkHJf8HCmIOfzq990ozXQE2P7%2BVN1oOSf5LUI/qWI9Ri2oEFuAsXWNmpivA8PhxbNAk/6UwIIBKWIm3blQFSAc/OvLjePcGIxFreJdEfg8shy8W76ct36Y5QFp47FePx/v2jEn%2BGQtAwdi44qbUupCpANSiGgPVAR4YehDGafitS5ZafmcOP%2BRTeQc4kwHIuzw9rT10D3fhxp3kn4HIItw6RyWsKABpoL/az%2BbntzK4fKghb3g1kvz4%2BO/26t3sXLtDAUgDz/bv5VDnmw152bOh5If4jTLLjZHxE3E18JECkHTGorF4i3LJP%2BsQTF76TOui%2BMxcBn3g4EM8VtkV789vkn9W8lc8937kMxMfFYBEMvlCuj39z%2BJrjdX6NKz8E8K7muOu1XdOvcJVAUhij2eOt8uHGffjGvnnQgd8smVbqtufTMwBXh95g1uf28TJ1pNL/06uhMgfEOArnodueDD1rXHqA1BsKsb7eJ50kn%2B2bWNbBGdgdHxUAUg6Xzv0CFaw%2BPWgkn82wz9t1TZeumMfH%2B24MfUBSO0cYHLi9rNjzzRE758I%2BQE8NFkT15WunbqAoAAkEDNj99GnCfMh1CX/rI/bVcbWwpapCwiqAEkc/Yk3ctr168exguGXcPfHJI38FOAr3Q9z/4fuIyukMuKTGzhZfCtT8s9Whl5Hi2shS6QyAJOlu6OpHX/KL0kIkia/dRs3DK9nS%2B/mTAUgtXOAH77zBE%2B2/mRJJsCJG/lxdJ1ayd5te8gaqZ3lFIICUV%2BE807yz0DUFDHYOcRAdSCVe/9kMgCBBViXXdHHeJMoP3mgCb7e9Qg9rT3kXV4tUBo4cPxVfMVL/ks2/kALPPqRf%2BFTa/6ALJK6N8SEPqRcL3P9/6zHH/OSf4bev7e1l//eup%2BskroWyDAKQSF%2B8M1L/kvhuz2dTSvIMqkLgDNH3uXxQ37Rt/NOsvzWbWxzW9n7iT0KQCp7u2WLOwFe%2B%2Bb%2BxMv/3Vu%2BQ9ZJXQBqUY3RegXrWLytzte%2BGffMxYPPJE/%2BdmNn0w7Jn9YA5F2eYq5ANBARLMKbHSbln2T93/wyMfI7HL7u2b7mHpmf9haIEMzZoso/yc1fPdrw8gNExQjGIHCBzE9rAOpRnUq9ilvlqEf1RZcf4OE/Pdjw8lOEfCXPE7f8gNtXbpL5E6TuRlhgAa1BgC/HC2IW4tWeaZH/%2B7fuYtPK22R9miuAmcXij/gFmQNIfgUgUfiJP7bi8tcBS34FIHlz3yhk%2BMwwVrq89kfyKwDJnNS4HFc1X8WXC1%2BCIvN6HELyKwCJ57rStbhOJ/lFNgOwsXMj60bWQYvkFxkLgPeeVa29rClcPeslkZJfAUgNk5u5buq6DWu2GUOQZPkdTvJfjitpWxBzPh/efT2jtcpFL4kmWX5rN3zdwxg8ccsPJP98Lpqk/T/Y09pL34o%2BGJyb/N/4wmHufqGxH2ne2bSD7WvuIXCB5FcFuDif338fPx3ZDZXZyc/GT9N3%2Bi1qUY1SXs/zqwIknNWFVVjF8KMe7NLyv7P%2BZqjE9xOag%2BYGsh6cd/huL/kVgLmxoX0Dvs9DAda%2BOoP8EwTWQI8M54EW6K330jm2gu9%2BQvKrBZoj/zHwHH/7nd%2BalfyNgsMRNUXQBI9en92tSxb3GGeExMg/8YJq6zK6WlZiK41/Wvd1ya8WaP7c/NWjyRn5C/EuzTcMr2fvtj0MVAfoae2RqQrAIsh/UzzhXfI3yAQTo/5Vxle6H6bFtbDlw/EuzZ3NnbJUAVh4%2Bf/xc7/ksy%2BDrTD8GX/OJdIr531A1BbRVm2jyZrYWthywcspsrZXpybBVyAE%2B/9uNQBPvvsUr514jaOVY%2ByuP40bdIQWLvyOcn5albGJF3d0xG9i5wy8dMc%2BritdKxsVgMUPwaT853P7zz/OQLWf04VyXBE8MHZW2jkLT7xLXWRR3N4sj59J8hVPUAv45KptPHTDg4yOj/LRjhsz8UI6BWCJQ3Ax%2Bafzrbe%2Bzb6hFzlSeZe%2Bjj6i4QhG4wfsAgJCQryPt130kSckxOFwNrELhQHLiN9NNuRx6xzbq3czMn4Cj%2Bfeaz7DXavvlHkKQGNzrNrPgeEDvF0%2BzDcq/4wve/xxj3UYVjKiYxEE4HocfsTjT3usyyCALxbvZ%2BOKmwh9SCWssHPtjnMLxMQrXIUC0JCcL%2Bj7Z96ns7kTI15nXA3HKORaARitVyjmCkC8LWMlrNCWb7vgZ0Y%2BinesQOLrKlCjjwrnjc7t%2BfZzPjdNuzIz/evAgos%2BOar%2BXgFI7kGats26mZGzs5%2BnX6aU5MlDZ0woAEIoAEIoAEIoAEIoAEIoAEIoAEIoAEIoAEIoAEIoAEIoAEIoAEIoAEIkNQClUpuWKIlMUiq1aQWHUAskhAIghAIgRBYDoImwyOIEWBVAqALoEAgFQG2QyGD7owogVAEulgwh0j76qwIIVYCZEiJEWkd/VQChCjDbpAiRttFfFUCoAsw1MUKkZfSfsQIoBCLN8qsFEmqBLjdBQiR19J91BVAIRBrln1MLpBCItMk/5zmAQiDSJP%2B8JsEKgUiL/PMKgEIg0iL/vAOgEIg0yH9ZAVAIRNLlv%2BwAKAQiyfIDLKi85fJJr9MikiD%2BglUAVQORVPkXvAKoGoikiL/oAVAQRBK6iivWsigIohHb6SvesysIopHmkUs6aVUYxFJI3zABUCgk%2B1Lz/7zeYeB7PCErAAAAAElFTkSuQmCC%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image/png%22%7D%2C%7B%22src%22%3A%22data%3Aimage/png%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAmhElEQVR42u3debRldWEn%2Bu/e59y6Y1UBRUEBBTKogAPkrYcgJEHRRG1jK5KVpLOMpB1fR%2B2gy9hJbIeXaMekTdoQjel2SkTt6FtLxQzGKQ50HlBo%2BxQHIMhcQEFVad2qO9Y9Z//eH%2BfesgoLqSpuDefez2ctF4WWl%2BJ39tnf7/7t3/7tamJivAQAWFZqQwAACgAAoAAAAAoAAKAAAAAKAACgAAAACgAAoAAAAAoAAKAAAAAKAACgAAAACgAAoAAAAAoAAKAAAAAKAAAoAACAAgAAKAAAgAIAACgAAIACAAAoAACAAgAAKAAAgAIAACgAAIACAAAoAACAAgAAKAAAgAIAACgAAKAAAAAKAACgAAAACgAAoAAAAAoAAKAAAAAKAACgAAAACgAAoAAAAAoAAKAAAAAKAACgAAAACgAAoAAAgAIAACgAAIACAAAoAACAAgAAKAAAgAIAACgAAIACAAAoAACAAgAAKAAAgAIAACgAAIACAAAoAACAAgAACgAAoAAAAAoAAKAAAAAKAACgAAAACgAAoAAAAAoAAKAAAAAKAACgAAAACgAAoAAAAAoAAKAAAAAKAAAoAIYAABQAAEABAAAUAABAAQAAFAAAQAEAABQAAEABAAAUAABAAQAAFAAAQAEAABQAAEABAAAUAABAAQAAFAAAUAAAAAUAAFAAAAAFAABQAAAABQAAUAAAAAUAAFAAAAAFAABQAAAABQAAUAAAAAUAAFAAAAAFAABQAABAAQAAFAAAQAEAABQAAEABAAAUAABAAQAAFAAAQAEAABQAAEABAAAUAABAAQAAFAAAQAEAABQAAEABAAAFAABQAACOQKWUvf4aUACAPtJpOruCvNN00pQmSdKUJp2m8xO/v6qqvf564Wd0Szfd0v2pPwPoaRsC4JCEfemkXbX3%2BHVTmrTr3n%2B38Nckqas6ddW7PvmT778zdeq06lZW1AOZ7s4kSYZag%2Bk03Vy49oI8dc1TkyStqrXXn9Et3V3/21wzl4F6wAeCAmAIgMWye9A%2B1D2T9%2BS0sdOSJJOdyUx1pvKcrzw3g62htKo6k52p1FWVkdZIprsz6ZZuzlh5ejYce0OaW5pUq6pkLCk/LEknqY6tkm4yeutojhtam1JKpjpTqeoqI/VIZprZdJtOrrrwwzlj5ekZa48lSTZNP5CTR9f/ePYgJVWqlFL2mFWApa6amBh3Iw14VBauqncP0S8/8JXMNrNpSpO5Zi6v%2BuFr0tzdm%2BKvT6wzuHEwM0fPpGyZD%2BChknST1lwr3Xa3d3kynaTqTfeXpiRVkpJUdS%2BwU5IMJOkmdanTDDZJSeqddZpWk2pllfKjkuqkKmVTSYaTel2dP175joy0hvPLJ1/2E6HfaTp7zEaAAgAsew93lTw5N5m6qnP5hpeklJKx1mg%2Bt%2BXzvcA9tk6zsRf87W57V8hWqVJSFi7De%2BH%2B0F/v1x/uYX7G/K8Xbjk0dZOsSOpT6lzww/PTrgcykHYG6oF8%2BMK/zubZzVk7uDZNaVJX9a4ZAlAAgGXnoVfF126%2BNscPr8tsdzY3brsxr7v99Vk7vTZb1m5J80CTzPWuzKu5XshXVXVkrdpf%2BKMMzs8gTCT1qXVO3nxy7ip35Zqf/Urum74/Tz/uaWYGUACA5Rv8k93JjLZG859vfHNWtlfmyvG/SHmwpD6pTrO1SXYm6TwkXPvponm3WYLuqm7aO9ppntjkP8y8MtPdmfzRuW93MKAAAEvXwrT3glu235I1g2ty3ucvyNkrz863j/t2mn/tTaG3O%2B10up3%2BC/t90Eor3XSTgd6tgtMfOC33Td%2Bf33vCf8orH/sKBwoKALD0zHRn8vG7PpGZZiZ/OPf2DN06lOmjplNtrdKkOfKm8w/BzEDqJCuSaqDKnz3unZnsTOYVZ7w8iVsDKABAn/vkPZ/K%2B3/wwaRKblxzY2/h3uz86vo0BijpPZlQktbjW3n2tmflQ0/9QDZO3Zv1IycZGxQA4Mi2MM1//dbrM1CtyLtuvjJf2vKlZMX8le7O9BbxHehq/KV%2B0pyfAalOrLLuh%2BuyaWRTPn72/8zTjrv4J26hgAIAHFFu3n5znn7NM5N2Ug1VyY/y40fy2PcJgaqdzkgn7al2Pvv0f8g5Rz3ZoKAAAEfO1f7GqXsz3B7Kn998ZT5259%2BmSZOZkZnUO0zvL4rRpD3VznB7OM847pL8j/P/ypigAACH1/jceC74/EXZNrAt1VBvZ7xUidxfZHVvTKvjq7x87KV52zl/aEw4olm6CkvUn9783/Lpez6dKlXGV42ntbWV7lTvTXlm%2Bw%2BC%2BUJVHij5QD6U4e8N541P/P1smt6UdcPrjA9mAIDFt7AXf7d08w/3/WOa0uRVt74mZbq3v368FffQn1yPrzK8ZTgz3Zn8r1/8as4YO8OgoAAAi2vrzq1Zs2JNfv3aF%2BVrR12T5s6mF/pdY3M4tat2ukd1c%2BrOx%2BSjF12lBKAAAIvns/f9U1528ytyWufU3LH6zpR757/SHuE7ck60R1dKAAoAsDj%2B4Ltvy1h7LO%2B85U%2BToaSesqJfCQAFAJakuybvzmNGT8lbbnxrPpAPpbmt6b3RbtbYKAGgAMCS0imdtKt2vj9%2BU57xtV9Iu2mnu7ab8mBZXvvyKwGwqOxZCUegpvx4Kn%2B6O53Jucm86LoXpxrr3dgvD/ZCX/j3n/KjkjtX3JXfuPby3DZxmwHBDACwW0iU3tX9n3z/nfnzrVdm9fjqjK8cT/mhr6uZAFAAYEnaNrctf/Cdt2XVwMq8b/wDKVvnn%2BW3ql8JAAUAlpZu6aZVtbK9sz2/ce3l%2Bcaq/53m7qa3u5xvqBIACgAsbc%2B/5tJ8vf5Gyubidbx9oCnNrh0YH20JqH5U5ZvP%2BbptgzlkLAKEw%2Bxvbv9wfv5LT89zvvJL%2BXp7Pvwj/I90naaTqempnD52Wia2Tzyqn9Xa1spQa0j4owDAcvGpez6d37vljbm13JpvTXwr5QETcv0S/jMzM3n3hVfmmy/4//KCxz0/ExMHXgI6pZPpY6fzR997h8FFAYCl7gv3fzGv%2Bu5revf5J%2BKFPX0W/u88/7/mNU/%2B7WRn8tELr8oLznh0JaA8UPLu8b/Mm298i0HmkLAGAA6xS6%2B5LDeN35Tx9vbefX67%2BPVl%2BP/Oz7whk5PbkySj7ZWZmNue37ju8nzmtr/L2NjYgZ%2BUj6/y/Pa/zf84/68MOGYAYKn4ra%2B/OhsGbsj2zo5e8Av/vg//JJns7MjYwKpFmwn48oNfSbLnhlCgAECfuW3i9iTJFd94Xa7ufCZlU0lJ8XjfEgn/RS8BdTLdmc6N276TunKK5uBxCwAOog1bbsil37osY9NjmTh2ImWTr9tSDP/dLcrtgNGkPdXOxy76SJ523MU%2BBBQA6Lfwf/H1l2f70I60J9rpFKv8lnr4L3YJqAarfP0pG7Ju6Pi067YPhEVlfgkW0cI9293DPzsi/JdR%2BCc/vh3wiZ/92/zq438lE3P7fzugPdXOuql1WT9ykvBHAYAj/gtV1bll%2By17hD/LK/wXzHanMzgykhOGTjige/md0smmYzblpde/3AfCQeEWACyS133z9fnC/V/MzmZnJkYmUrb7ai3X8G9X7QwOjuS1G67Ild/%2Bi4yOjaaqDmxrx9bZrfzfA2/JK85QBFhc5pVgEfzRd9%2BRj09/ImWu9ObVthsT4X9Frrzx0YV/VVXp/ms3o%2BeO%2BnBYdG4BwCKE/7vH/zLlwflH%2B7rGRPjPh//ogYd/kpRSkip5/a1vyPt%2B8H4fEovKLQBYrPBH%2BC9i%2BO9hKBmZG8ntz781naZjUSBmAED4s%2BTDP0l2JicOn9D7Zwl/FAA4tHZ/57vwF/6HLPyTpEluP/6OvPHbb0qS3k6SoADAoTHXzAl/4X/ow7%2BX%2BGnubjLcGkqSVKl8gDxq1gDAPrh3%2Br5ces1lOWX0lFzbvjblfl8b4X%2BIwn83rSe38rFVH8nFa3/eewJ41NxMgkdw3/T9efF1l2fjyo3Z%2BMBG06/C//CEf1qpv1fnxGecIPwxAwCHIvx/47oX56b2zSlb5x/zM/sq/A9x%2BO86Ya%2BuUnaWfOeSb%2BXogaMtCMQMAByS8I/wF/6HL/yTpLW9lZOGT8rawbU%2BUB4180iwr%2BGP8D%2BM4Z/03g9wz9p78pvXvSTJ/EZBoACA8Gfphn8v8ZPmzmbXEymH5c%2BAAgDCH%2BF/iFVJxpK5dOb7gGMUBQCEP0s7/BfMJZ1mLqUU%2BwGgAIDwZ1mEf5LMJhuOuSGfvOdTPmgUABD%2BLIvwn9fc3WSqO%2B3D5lGxDwDCX/gL/z4K/4VLt/q0OhvOuC7rho/PQD3gw8cMAAh/4b%2Bkwz9J3dRpNjU5eXS98EcBAOEv/JdD%2BCfpbQXsDgAKAAh/4b98wj/pbQhUrasy0ZnY4zXVoACA8Bf%2BSzT8kyQlKfeW3Lbj9rSqlgMBBQCEv/Bf8uGfJFVSHV3l8ut%2Bc9dYgAIAwl/4L%2BXwX5gE2FHSmn8boNcDowCA8Bf%2ByyD8U5K6W2eoHlQAUABgb%2B6dvk/4C/%2BlFf5JUiXNiiZTzVSSWAjIAWkbApaibulmrpnLpddclo0rN6Y8IPyF/xIJ/91KQGkc15gBgD20qlaGWkM5ZfSU5IHES9OE/5IK/5LUs3VG2iO7jndQAGDeH333Hbm2fW3vlalemib8l0r4z1/9N1Wz69%2BhFA0XBQB2hf%2B7x/8y5X4nRuG/xMJ/QSt5cGZzrt96/dL490EBgEUL/weFv/BfouGfJHPJ5DGTuW7zBgcLCgAIf%2BG/LMI/6d3WaiXtunf/320AFACEv/AX/ks9/JNUVZWypWSmO7vr70EBQPgj/Jdw%2BCfzjwB6kJtHweFD33vdN1%2Bfj09/QvgL/2UT/r1L/qQ6pspwa6hXCEoxC4AZAJaHpjRJki/c/8WUzcJf%2BC%2Bj8E96e1tMJDubuV4fEP4oACybg7eqc8v2W7Kz2elIFv7LK/yTVHWVsr2k29gGGAWAZWbDlhvyb695QSZGJhLnQOG/jMI/6U3512fWadI4kDiwEjkxMW7ulL4M/xdff3m2D%2B1IdhgP4b%2B8wr/XAJIL1z41n/75TzqYMAOA8Ef4LxvDyW07bt81nrDf3yFDQD%2B5beL2XPqty1KGivAX/ss3/JOkk7TavU2A6sq1HGYAWOLOGDs9Y9NjaU/orsJ/GYd/SVqd1q5HABUAFACWvCu%2B8bpMHDuRTjHlKfyXafgnSZV0B7qZ6k4l%2BfEjsbBf3ydDQL/4ra%2B/Old3PpOyybpV4b%2BMw39BK2nm9/9vSmMWAAWApenSay7LhoEbhL/wF/5JUpJqpsro6EhvfGqnchQAlqibxm9KzPoLf%2BHfUyUlJd35qX/bAHMgzBlxxPvC/V/MeHt7SuXqX/gL/10d4Ngqs92Z7OzuTLfYCQsFgCXmU/d8Opd/69/39j2X/8Jf%2BM9PAFQZ%2BtFQPnfJZ7OitcItABQAlpa/uf3DedV3X5M0SWaNh/AX/gtKSmbXz2akPeKJGBQAlo6F6cwP3v7XvVUqO42J8Bf%2Be4xR3U5zX5PVA6vTrlz9owCwRLSq3u5mo63RZMZ4CH/hDwoAy8L2zvY8/5pL8%2B3Bb1v5L/wN7t7Gu9VJfUqdOybucAuAA2buiCPKtrltufy6f5%2Bv199IecCqP%2BHPQ1VVlZKS9x7znpw2dpoBwQwA/a0pTUop%2BYPvvC3fWPW/UzYLf%2BHP3pRSUq%2BvM1APGAwUAJbAgVjVqaoqqwZWprm78cif8OfhZgBSpdli618UAJaQP/n%2BO/O%2B8Q/0HvuTAcKfvc8ADJRkOhmsBw0Gj4o1ABz%2BMCmdTHen8%2Bdbr0z5YXH1L/x52PRPMpc8Z92z84zjLzEemAGgz1to1U5d6qweX53Y0VT489MNJBPdSeOAAkD/%2B/74Tfm5f35axleOm/oX/vw0VVIf31svU0rxDgAe3eE0MTFuwpXD5q7Ju3PBP1%2BYaqxKcSgKfx7RcYPHZcOzrs1we9hgYAaA/vWY0VPSbtppbW8ZDOHPIw5ksnl4c5rSZK6ZMx4oAPSvt9z41nTXdu1mJvx5JCXJiuRdp/9ZRgdG7QOAAkD/%2BoPvvi0fyIdSHjT1L/zZpxP2mjrnHHWOgUABoL%2BNtcfS3NYIBOHPvoxnq53m3iaDLc//owDQxz573z/lnbf8aTLY29oU4c8jfC7tTqrjqjwwvclgsDil0hBwKM01c9ne2Z6X3fyKZCjJlDER/jySqqpSdpZcsfq3c9HaiwwIZgDoPwP1QNasWJPTOqemnnL4CX/2RSkl9ePr7Ojs2PX3oADQV7qlm1%2B/9kW5Y/WdadIYEOHPPp2o65z74Ln5L%2Be8bdeMACgA9JV/uO8f87Wjrkm51xWM8GefZwDWlNy046ZMdifTaTwyy%2BKwBoBDqilNmjtd%2BQt/9ufqf2jbUG549nUZbY0aEMwA0H/%2B9Ob/llfd%2BpqkE3v%2BC3/2tTRXTWYeN5Ots1td/WMGgP676q%2BrOp%2B%2B59Mpc8Ub/4Q/%2B6okGUreMvCmnLnqTOOBGQD67CCr6ozPjadKJfyFP/ujSur1dYbqIWOBAkD/2Th1by74/EW5bfD23vQ/wp99M5Ccs/Wc/LvH/JqxQAGg/wy3h7JtYFvqrQ434c9%2BWZGkJEOtoTTF4lkUAPrMn998ZaqhKl3z/8Kf/dMkr3jsy3on68rpmsVVTUyMeyCbg3Puml/8d/rfPS5TzVRvQRPCn307OadKaZVsev69BoODwlMAHDR1Vefm7Tf3dvyrogAIf/bH0ckvrPgF48DBO0cbAg6W67den6df88zMjMzErr/Cn/05MdcpMyWvO%2BsKg4ECQP8ZqFYk7aTe4TAT/uyPZmWTdJK5stNgcNC4BcBB8675xX/NtMt/4c/%2BXJYNTQ3lc0//x5y16izjgQJA//nSli%2Bl6goN4c9%2BKb31M2etOmvXQlpQAOgbn7znU8mKpExb%2BSf82R/V0VVedPSv9yYDhD8HkaOLRbWwWcn7f/BBR5fwZz%2B10kqZKXmtxX8oAPTdAVXVmenO9B77s35J%2BLN/BXpNk6Pmjsp0Z8ZgoADQfz5%2B1ydy45obkzljIfzZ9w8iOWP29Gx49rVZP3KS8UABoP/MNDNpNjY2/hH%2B7I9WUlKyemC1ff85VJ0TFi%2BQbpu4LX849/ZkNr3bAAh/9in8q%2BEqLzzhhb0rM4v/UADoq4OpbmfN4JoM3TqUmTLT2wIY4c9PV3pn4vc%2B7j154fpLjQeHjJrJooXSZHcy533%2BgkwfNS38hT/7cyI%2BtXbVjwJA/179j7ZGc/bKs1NtFSbCn31VnVTladsuzvNO/CWDgQJAfymlt9rvP9/45nz7uG%2B7%2Bhf%2B7PMJuM5p46fmby/6WFpVy4CgANBnVzDzIbKyvTLNvzZCRfizj5qRJne078zWnVsz13hulkPLIkAWxbWbr82V43/R2/53p%2Bf/hD%2BPaDDJTPLBJ78/a1asMR6YAaA/HT%2B8LuXBknZHpxT%2BPJKqqpLZ5A1n/k6ee%2BK/MSAoAPSv2e5s6pPqdLodgyH8eQSllNRn1JnoTBgMFAD6243bbkyz1eI/4c8%2BzQAcV%2BXleWne%2BqQ3GwwO33E4MTHuhi0HbK6Zy87uzjz2X85MmSiJCQDhzyN%2BPkmy8dK7DAZmAOhfA/VA6qrO2um1wl/4sw%2B6q7rp1J3cNXm3wUABoE9PZKWbUkou3/CSbFm7xYAIfx5BdUyVdTvX5ctP%2B1IeM3qKAeGwsmSbA7awcUkpJc0D82//kzfCn70ryeodq/Mvz/5aRgdGjQdmAOh/Y63RxB4mwp9HaMzJ%2BOrxNFWTTnG/DDMA9LkvP/CVfG7L55OBKAHCn4dTJdWaKq895oqsbK80HpgBoP/NNrPJcFLNCR3hz16V3pn2latfnt99whuMBwoAS0NTmtTH1inxNKnw5%2BGu/utT6myf29FbL1Psl4ECwBIw18yl2egFQMKfh83/tVXO2/5/5q1PfnOqqkpdOe1yhBybNgLigIKsdHLP5D352dsvTnN34/6/8GdvJ9jjqzylc14%2BetFVWdVeZUA4olgEyIEdOFU7p42dlubuJu1uOx27AAl/fuLseu7sufm7S642FhyRzEWB8OdgGEomu5NJeptmgQLA0gi10sn43HjqE%2Bt0Glf/wp89rEjSSV52%2BkuS/HjTLDiSuAXAgR04VTtTnakMbhzMTGY8BSD8WTCYpEre%2B6T35LKTX2g8UABYWsHWlCbP%2BcpzM3P0TMoW4S/8SXrBnyq56mf%2BJs864ReNBwoAS0uraqVdtzPYGhL%2Bwp/d879UWdVZKfzpC9YAsP8nufkgalV1qlRZ7rP/p3zvBuFPz7rk7NVnGwcUAJbuFW6STHamUobKsn4D4EL4n/K9G4T/ci/G66pc2n5Brr74UwaDvuAWAPvfGud3MqurKlnGTzftfuWfJKff9M285Nf%2BQfgv0/D/1YFfyZXnvctgYAaApV8ARlojac21luUtgIeG/4K//sTzhP9yu4qq2hnbMib8UQBY%2BhZeZjLdnUm33V12twAeLvwXnP/2e4X/MtIZ62RieCK3TdxuMFAAWB4FoFu6y%2B4m0iOF//6WAOHf51Ymq2ZW5uqf%2BVTOGDvdeKAAsLS1617qn7Hy9GRa%2BB9oCRD%2BSyP8P/LUq3LBsecbDxQAloc/%2Bf47s%2BHYG5bN9P/%2Bhv8jlQDh39%2BqVZXwRwFguR44dZpbmmURWgca/g9XAoR/n2slY1Nj%2BfuLPyP8UQBYhufAupVqVZXSLO1HAB5t%2BD%2B0BAj/JaBJVtQrcuaqM3ethwEFgCWvlF7gr6gHkrEs6VsAixX%2Bu5cA4d//qrXVrq1%2BFx6JhX5kIyD27%2BQ3H1jT3ZmUH5beHgBLMMMWO/wXPPFNN%2BX7jxH%2BfXv8H1flP65%2Bdd74pN83GJgBYBnrJFW99ELsYIX/gifc9X3hL/xBAaC/LNwCGGoNpjq22vX3wn/f3f1EC8eEPygA9NuJcP7KtdN0e%2B8BWEL5L/wR/igA8AguXHtBRn84mgwIf%2BEv/EEBYFkopeSpa56a44bWLom3AQp/9hr%2BJwh/FADY88Q4fxuglJK61H19G0D485MNN6lS5aLORcIfBQB21y29y/6pzlSawaZvHwMU/uy94SY5Prl78u7MdGd2He%2BgAMDCebKu%2BvbqX/jzsMf1mipnz5yVqy/%2BVIZaQ2lVLYOCAgBJdp0QR%2BqR1Dv77xaA8Oenhn/nrHz0wo/kpOETDQgKAOxuYf/zmWY2Tau/bgEIf/Yl/E8cPsGAoADAwxWAbtNJtbJ/0l/4I/xBAeBRaNe9V0hcdeGHU35U%2BuIWgPBH%2BIMCwCLolm7OWHl6qpOqI/4WgPBH%2BIMCwCJpVa2MtcdSNpW0qyP3pZLCH%2BEPCgAHw/CP1wQIf4Q/KAAscXPNXO6Z3Jh6XZ2mPvIKgPBH%2BIMCwEEwUA/k5NH1%2BeOV70hW5IhaCCj8Ef6gAHCQjbSGU59y5BxGwh/hDwoAh8Avn3xZLvjh%2Bcmg8Ef4gwLAslBSUlVV2vVAMiD8Ef6gALA8TqzzGwAMpJ1M5LCtAxD%2BCH9QADiUMwCll/gD9UDqU%2BvDsiGQ8Ef4wwF%2BRyYmxoth4NG64PMX5d7pe9MpHeGP8AczACx1naaTzbObc1e5K91VXeHP4VOEPygAHDLtup21g2tzzc9%2BJe0d7bTSEv4cnqv%2Bqkp1vPAHBYBDpilN7pu%2BP80Tm3RzcGcBhD97Df8Tqly09qKs37E%2BH7nwKuEPCgCH5CCq6jz9uKflP8y8svc44EFaVSL82Wv4H1flP469Op/8uf8n/%2BsXvpqThk80KKAAcCiU%2BcSf7s70dgU8CE8DCH8eNvxXvzpvfNLvJ%2Bk9kQLs4/fHUwAspp/74sX5wdRtySK%2BH0j4sy/hD5gB4DDoNL3H/%2B6bvr/3ciDhj/AHBYClr123kyS/94T/lGqgStrCH%2BEPCgDLxisf%2B4r82ePemZTeY1nCn0XRSlIJf1jUCzdDwGKb7Eym9fhWujcd2COBwp89rvhXVRmbGsuKgRV51vAvCn9YrO%2BWRYAcDC%2B9/uX5p%2BpzKfft3%2BEl/NnDymTVzMr8/cWfyZmrzjQeoADQD/6Pfzovm2c37/P7AYQ/ewv/jzz1qlxw7PlpSpO6ctcSFotbACy6TtPJppkHsmlkU0qrJJPCn/04KVXtdMY6e4R/EuEPi8w3isU/gdftrB85KR8/%2B3%2BmPdVORoU/%2B6ZaV2W4NZwq1R7hDxyE75tbABxMN277Tp771eelU3X2ujmQ8Gf38P/VgV/Jlee9K7dN3J4zxk43KGAGgH7UlCbnHPXkDLeHhT8Pk/pJlSrVuiqXtl%2BQK897V5IIf1AA6OuDa/6e7TOOuyTV8ZXwZ0%2BDvf%2Bsaq/MBXPn56%2Be8pfGBA5l/3YLgEPhzTe%2BJR%2BY%2BFDKA0X409suuk6u%2Bpm/ybNO%2BEXjAYeBpwA4JN52zh9m%2BHvDufrLlwv/5X7GGUrSSd77pPcIf1AAWA6u/rTwX86q46ucO3tuJruTedmZL8llJ7/QoIACwFJ3/tvvFf7LUUlvod/aKk/pnJe/u%2BRqYwJHCIsAEf4cpEv%2B3iVGfVqdpzTn5aMXXZUk6ZausQEzAAh/4b8kr/pbSbWmyitXvzzb53bkrRe%2BOavaq5IkrapljEABQPgL/yV10X9MldU7Vmd89Xhee8wV%2Bd0nvCGllEf1amhAAUD4C/8j9URStdNd1c266XX5l2d/LU3VZGV75fyEQEkVBQCONNYAIPw5sKv9%2Bav66rjeX8tEyccu/EhGB0Yz3Br%2B8UnGS3xAAUD4C/8lYjAppaQ%2Bo84rVr4sGy%2B9KxueeV2esPrsXTMCwBFe4u0EiPBn368Y6jQjTTKTvOHM38lEZyJvfdKbDQwoACgBB68ECP/DZP4MUZ1U5bTxU3NH%2B8588Kz357kn/htjAwoAHNwSIPwPk1Z6z/KfWudp2y7O3170sWzduTVrVqwxNqAAwMEtAcL/MGj3wr8arvLex70ndVXneSf%2BUlpVK3PNXAbqAWMES%2BBrDovuhjedtCgl4NIXXpV3j1cpD%2Biph%2BaCv5VmTZMzZk9PSckLT3hhXrj%2B0j1%2Bj/AHMwBwUGcCbnjTSUn2fJVw6iSNcV1UdZKSVEdXKTMlR80dlQ3PvjarB1YbG1AA4NCWgIXwX/B/3fBb%2BfKDX8l0ZzqdkU4yaVwffe7XaVY2GZoaSp06Lzr11/Pas67IdGcm60dOSlMaz/CDAgCHrgQ8NPx3d%2BO27%2BS5X31eOiOdtKfa6ZSOwd3fL32q5OikzJSkk3z14n/OWavOMjCw7C4C4BD4aaG%2Br7%2BvKU3OOerJ%2BdhFH0k1WGXt4NpUJ87vRmev%2Bb1bqPcDSUaTDCelVfLMFc/MP57/97n6wk/mrFVnpSnuq4AZADhMMwH7WhKSZOPUvVk/clJeev3L8/mjvpDuv3Z7r581ITDf7Os0VZMMJvX6OudsPScpySse%2B7L88smXGSBAAeDIKAH7E/5J0mk6ade9h1jef9sHMtoezetvfUPKXEl2prdQsCTL5R00VVX1tuZNnbKmZHjbcGYeN5O3DLwpQ/VQ/t1jfi1DrSEHH6AAcOSUgP0N/4fzvh%2B8P3/8/f%2BaE4dPyO3H35Hm7iaZ6z3a1k13aQ3g/Le23Wqn0%2B4kO5P68XXOffDc3LTjpnzj2RuydXZrzlx15q7/i0V9gALAEVMCFiv8H%2BqN335ThltD%2Be9D70v9vTqdlZ20trd6iwb7bWZg4Ru68GduJ1mR1GvqNPc2qY6rcsXq386Ozo78l3PelsnuZEZbo3vMkgAoACxpDw29rz74tZw4fEIu/n8vyWOqx%2BSetfekubNJxpLMJZl9SLgeCV/K%2Ben8KlXKQOn9OQeS%2Bvg6x24%2BNpuHN%2Bddp/9ZzjnqnAy2BvPA9KZctPaihx0DAAWAZaOkF6AL096bZzdn7eDa/OZ1L8lcM5e5dNJp5rLhmBt6twp2JnVTp67qn5wleLhf7%2B9V/F5%2BRpUqJWVXYHdavVWM9fo6zZYmmU6ec%2ByzM9GdTFVVueqCv05TmowOjP7kP6IUT0MACgD8tJmBhcD85D2fylR3Or%2B34/fTbOoFbrWuSrm39HbG21FSd%2Bs0K5qkSurZ%2BdX1rfkZhGr%2Bir0pvVAvSVX3ruBTkgwn6SStTivdgW5vf/2ZXuhXx1YZ%2BtFQZtfPprmv9xhefUqd9x7zngzUA6mrOoP1YJ5x/CV7BLy9%2BAEFAPb3Qnw%2BRBdmCBbcM7kxJ4%2BuT5JMdCZy247bc/l1v5lW3c5QPZipZiqlKRlpj6Sqqjw4szmTx0wmraRsKUk7qY6pkomkbC%2Bpz6xzwZbzc9uO29OqWhluDWWqO5WmlIy2R9ItTWa7M/ncJZ/NSHtk17a7d0zckdPGTtvrn71bumlVLR8ioADAYtn9qnpfgvb6rdfnus0b0q5bmen2FhIMt4ays5lLt%2BmmSZPffcIbfurP2NndmRWtFemUTtrV/C2A3X4NoADAYdBpOqmr3rqAbuk9RtiqWvt1r333n9GUJk1p0q7bKaWkW7oW6wEKAPSj3cuARXhAP7ErCDyaBr1b4At/QAEAABQAAEABAAAUAABAAQAAFAAAQAEAABQAAEABAAAUAABAAQAAFAAAUAAAAAUAAFAAAAAFAABQAAAABQAAUAAAAAUAAFAAAAAFAABQAAAABQAAUAAAAAUAAFAAAAAFAABQAABAAQAAFAAAQAEAABQAAEABAAAUAABAAQAAFAAAQAEAABQAAEABAAAUAABAAQAAFAAAQAEAABQAAEABAAAFAABQAAAABQAAUAAAAAUAAFAAAAAFAABQAAAABQAAUAAAAAUAAFAAAAAFAABQAAAABQAAUAAAAAUAAFAAAEABAAAUAABAAQAAFAAAQAEAABQAAEABAAAUAABAAQAAFAAAQAEAABQAAEABAAAUAABAAQAAFAAAQAEAAAUAAFAAAAAFAABQAAAABQAAUAAAAAUAAFAAAAAFAABQAAAABQAAUAAAAAUAAFAAAAAFAABQAAAABQAAFAAAQAEAABQAAEABAAAUAABAAQAAFAAAQAEAABQAAEABAAAUAABAAQAAFAAAQAEAABQAAEABAAAUAABQAAAABQAAUAAAAAUAAFAAAAAFAABQAAAABQAAUAAAAAUAAFAAAAAFAABQAAAABQAAUAAAAAUAAFAAAEABAAAUAABAAQAAFAAAQAEAABQAAEABAACOUP8/M%2BO8hBumNBoAAAAASUVORK5CYII%3D%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image/png%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="내 식단">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2a78d6">
+
+<style>
+  :root{
+    --surface:#fcfcfb; --page:#f4f4f1; --card:#ffffff;
+    --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+    --grid:#e8e7e1; --border:rgba(11,11,11,0.09); --track:#ecebe6;
+    --blue:#2a78d6; --green:#008300; --yellow:#eda100; --violet:#4a3aa7; --orange:#eb6834;
+    --good:#0ca30c; --warn:#e79a00; --crit:#d03b3b;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --surface:#1a1a19; --page:#0d0d0d; --card:#1f1f1e;
+    --ink:#fff; --ink2:#c3c2b7; --muted:#9a988f; --grid:#2c2c2a;
+    --border:rgba(255,255,255,0.10); --track:#2c2c2a;
+    --blue:#3987e5; --violet:#9085e9; --yellow:#c98500; --orange:#d95926; --good:#12b012; --warn:#e0a100; --crit:#e66767;
+  }}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0;}
+  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--page);color:var(--ink);
+    line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:92px;}
+  .wrap{max-width:500px;margin:0 auto;padding:0 14px;}
+  header{max-width:500px;margin:0 auto;padding:16px 14px 8px;}
+  .h-top{display:flex;justify-content:space-between;align-items:center;}
+  .h-top h1{font-size:19px;letter-spacing:-.02em;}
+  .datenav{display:flex;align-items:center;gap:8px;}
+  .datenav button{border:1px solid var(--border);background:var(--card);color:var(--ink2);width:28px;height:28px;
+    border-radius:8px;font-size:15px;cursor:pointer;line-height:1;}
+  .datenav .d{font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums;min-width:96px;text-align:center;font-weight:700;}
+  .goal-line{font-size:12px;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .goal-line .exp{color:var(--blue);font-weight:700;cursor:pointer;white-space:nowrap;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-top:12px;
+    box-shadow:0 1px 2px rgba(0,0,0,.03);}
+  .sec-t{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.02em;margin-bottom:13px;}
+
+  .cal-row{display:flex;gap:16px;align-items:center;}
+  .ring-wrap{position:relative;width:120px;height:120px;flex:0 0 auto;}
+  .ring-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .ring-c .n{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1;}
+  .ring-c .u{font-size:10.5px;color:var(--muted);margin-top:3px;}
+  .ring-c .l{font-size:11px;font-weight:700;color:var(--good);margin-top:3px;}
+  .cal-side{flex:1;}
+  .week-tile{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 12px;}
+  .week-tile .wt{font-size:11px;color:var(--muted);font-weight:700;}
+  .week-tile .wv{font-size:20px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;}
+  .week-tile .ws{font-size:11px;color:var(--muted);margin-top:1px;}
+
+  .trend-svg{width:100%;display:block;}
+  .trend-detail{font-size:11.5px;color:var(--ink2);margin-top:6px;min-height:17px;font-variant-numeric:tabular-nums;}
+
+  .nrow{padding:12px 0;border-bottom:1px solid var(--grid);}
+  .nrow:first-of-type{padding-top:2px;} .nrow:last-child{border-bottom:0;padding-bottom:2px;}
+  .nrow .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;}
+  .nrow .nm{font-weight:800;font-size:14.5px;display:flex;align-items:center;gap:7px;}
+  .nrow .nm i{width:9px;height:9px;border-radius:2px;}
+  .nrow .val{font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums;}
+  .nrow .val b{color:var(--ink);font-weight:800;font-size:14px;}
+  .barwrap{display:flex;align-items:center;gap:9px;}
+  .bar{flex:1;height:9px;border-radius:5px;background:var(--track);overflow:hidden;}
+  .bar>span{display:block;height:100%;border-radius:5px;transition:width .4s;}
+  .chip{font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:7px;white-space:nowrap;}
+  .c-good{background:color-mix(in srgb,var(--good) 15%,transparent);color:var(--good);}
+  .c-warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn);}
+  .c-crit{background:color-mix(in srgb,var(--crit) 16%,transparent);color:var(--crit);}
+
+  .hint{font-size:12px;color:var(--ink2);background:color-mix(in srgb,var(--blue) 7%,transparent);
+    border-radius:10px;padding:10px 12px;margin-top:12px;line-height:1.5;}
+  .hint b{color:var(--ink);}
+
+  .conds{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:2px;}
+  .cchip{border:1px solid var(--border);background:var(--surface);color:var(--ink2);font-size:12px;
+    padding:5px 11px;border-radius:999px;cursor:pointer;font-weight:700;user-select:none;}
+  .cchip[data-on="1"]{background:var(--ink);color:var(--surface);border-color:var(--ink);}
+
+  .mlabel{font-size:11px;font-weight:800;color:var(--muted);margin:12px 0 2px;letter-spacing:.03em;}
+  .entry{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--grid);}
+  .entry:last-child{border-bottom:0;}
+  .entry .emo{font-size:19px;width:24px;text-align:center;}
+  .entry .info{flex:1;min-width:0;}
+  .entry .en{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .entry .es{font-size:11.5px;color:var(--muted);margin-top:1px;}
+  .entry .kc{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;}
+  .entry .del{border:0;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;padding:2px 4px;}
+
+  .addbtn{position:fixed;left:0;right:0;bottom:0;z-index:30;pointer-events:none;max-width:500px;margin:0 auto;
+    display:flex;justify-content:center;padding:12px 14px calc(12px + env(safe-area-inset-bottom));
+    background:linear-gradient(transparent,var(--page) 45%);}
+  .addbtn button{pointer-events:auto;width:100%;max-width:472px;border:0;border-radius:14px;background:var(--blue);
+    color:#fff;font-size:15px;font-weight:800;padding:15px;box-shadow:0 6px 18px color-mix(in srgb,var(--blue) 38%,transparent);cursor:pointer;}
+  .sheet-bg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;}
+  .sheet-bg.open{display:flex;}
+  .sheet{background:var(--card);width:100%;max-width:500px;border-radius:20px 20px 0 0;max-height:88vh;overflow-y:auto;
+    padding:8px 16px calc(18px + env(safe-area-inset-bottom));}
+  .grab{width:38px;height:4px;border-radius:2px;background:var(--muted);opacity:.4;margin:8px auto 12px;}
+  .sheet h3{font-size:16px;margin-bottom:12px;}
+
+  .methods{display:flex;gap:8px;margin-bottom:16px;}
+  .method{flex:1;border:1px solid var(--border);background:var(--surface);border-radius:13px;padding:13px 6px;
+    text-align:center;cursor:pointer;transition:.12s;}
+  .method:active{transform:scale(.97);}
+  .method .mi{font-size:22px;display:block;}
+  .method .mt{font-size:12px;font-weight:800;margin-top:4px;}
+  .method .md{font-size:10px;color:var(--muted);margin-top:1px;}
+  .method.primary{background:color-mix(in srgb,var(--blue) 10%,transparent);border-color:color-mix(in srgb,var(--blue) 35%,transparent);}
+
+  .quick-sec{margin-bottom:14px;}
+  .quick-t{font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:5px;}
+  .qwrap{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;}
+  .qchip{flex:0 0 auto;border:1px solid var(--border);background:var(--surface);border-radius:11px;padding:8px 12px;cursor:pointer;}
+  .qchip:active{transform:scale(.96);}
+  .qchip .qc-n{font-size:12.5px;font-weight:700;white-space:nowrap;}
+  .qchip .qc-k{font-size:10.5px;color:var(--muted);margin-top:1px;font-variant-numeric:tabular-nums;}
+  .qchip .qc-n b{color:var(--blue);}
+
+  .search{width:100%;border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:11px;
+    padding:11px 13px;font-size:14px;margin-bottom:10px;font-family:inherit;}
+  .qitem{display:flex;align-items:center;gap:11px;padding:10px 4px;border-bottom:1px solid var(--grid);cursor:pointer;}
+  .qitem .emo{font-size:18px;width:22px;text-align:center;}
+  .qitem .qn{flex:1;font-size:13.5px;font-weight:600;}
+  .qitem .star{font-size:15px;padding:2px 6px;cursor:pointer;}
+  .qitem .qk{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .qitem .add{color:var(--blue);font-size:20px;font-weight:700;}
+  .photobox{border:1px solid var(--border);border-radius:13px;padding:14px;margin-bottom:14px;background:var(--surface);}
+  .photobox img{width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-bottom:10px;}
+  .photobox .pt{font-size:13px;font-weight:800;margin-bottom:5px;}
+  .photobox p{font-size:12px;color:var(--ink2);line-height:1.55;}
+  .foot{font-size:11px;color:var(--muted);text-align:center;margin:16px 0 4px;line-height:1.6;}
+  .saved{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--surface);
+    font-size:12px;font-weight:700;padding:8px 16px;border-radius:999px;opacity:0;transition:.3s;z-index:50;pointer-events:none;}
+  .saved.show{opacity:.95;}
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+<header>
+  <div class="h-top">
+    <h1>🥗 내 식단</h1>
+    <div class="datenav"><button id="prev">‹</button><span class="d" id="date">—</span><button id="next">›</button></div>
+  </div>
+  <div class="goal-line"><span>목표 1,750kcal · 탄 167 · 단 140 · 지 58</span><span style="display:flex;gap:12px"><span class="exp" id="settingsBtn">⚙️ 설정</span><span class="exp" id="exportBtn">⭳ 내보내기</span></span></div>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <div class="cal-row">
+      <div class="ring-wrap">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="51" fill="none" stroke="var(--track)" stroke-width="12"/>
+          <circle id="ring" cx="60" cy="60" r="51" fill="none" stroke="var(--blue)" stroke-width="12"
+            stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="320.4" stroke-dashoffset="320.4"/>
+        </svg>
+        <div class="ring-c"><div class="n" id="kcalNow">0</div><div class="u">/ 1,750 kcal</div><div class="l" id="kcalLeft"></div></div>
+      </div>
+      <div class="cal-side">
+        <div class="week-tile"><div class="wt">이번 주 평균</div><div class="wv" id="weekAvg">—</div><div class="ws" id="weekSub"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-t" id="trendTitle">📈 최근 2주 추세</div>
+    <div id="trend"></div>
+    <div class="trend-detail" id="trendDetail"></div>
+    <div class="hint" id="trendReport"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-t">탄단지 · 권장 대비</div>
+    <div id="macros"></div>
+    <div class="hint" id="macroHint"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-t">건강 지표</div>
+    <div class="conds" id="conds">
+      <div class="cchip" data-cond="lipid">고지혈증</div>
+      <div class="cchip" data-cond="gout">통풍·요산</div>
+    </div>
+    <div id="health" style="margin-top:6px;"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-t" id="suppTitle">💊 영양제</div>
+    <div id="supps"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-t" id="microTitle">🥗 권장 미량영양소</div>
+    <div id="micros"></div>
+    <p style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5">권장량 = 성인 남성 기준(한국인 영양소 섭취기준). "보충"은 오늘 먹은 영양제 기준이며 정확한 함량은 제품 라벨을 따르세요. 칼슘·칼륨은 영양제에 적어 <b>식품으로</b> 챙기는 게 좋아요.</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-t" id="logTitle">먹은 음식</div>
+    <div id="log"></div>
+  </div>
+
+  <div class="foot" id="foot">기기에 저장됨 · 값은 표준 추정치</div>
+</div>
+
+<div class="addbtn"><button id="openSheet">＋ 음식 추가</button></div>
+<input type="file" id="photoInput" accept="image/*" capture="environment" class="hidden">
+<div class="saved" id="savedToast">저장됨 ✓</div>
+
+<div class="sheet-bg" id="sheetBg">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3>음식 추가</h3>
+    <div class="methods">
+      <div class="method primary" id="mPhoto"><span class="mi">📸</span><div class="mt">사진</div><div class="md">AI 자동</div></div>
+      <div class="method" id="mBarcode"><span class="mi">🏷</span><div class="mt">바코드</div><div class="md">제품 조회</div></div>
+      <div class="method" id="mManual"><span class="mi">🔍</span><div class="mt">직접</div><div class="md">검색·선택</div></div>
+    </div>
+    <div style="margin-bottom:14px">
+      <div class="quick-t" style="margin-bottom:6px">✍️ 텍스트로 입력 <span style="font-weight:500;color:var(--muted)">· 그냥 적으면 AI가 분석해 추가</span></div>
+      <textarea id="foodText" placeholder="예) 만두국 한 그릇, 계란 2개, 아메리카노" style="width:100%;min-height:56px;border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:11px;padding:11px 13px;font-size:14px;font-family:inherit;resize:vertical"></textarea>
+      <button id="analyzeText" style="width:100%;margin-top:8px;border:0;border-radius:11px;background:var(--blue);color:#fff;font-weight:800;padding:12px;font-size:14px;cursor:pointer">✨ AI 분석해서 추가</button>
+    </div>
+    <div id="photoResult"></div>
+    <div class="quick-sec"><div class="quick-t">⭐ 자주 먹는 것 <span style="font-weight:500;color:var(--muted)">· 톡 누르면 추가</span></div><div class="qwrap" id="favWrap"></div></div>
+    <div class="quick-sec" id="recentSec"><div class="quick-t">🕐 최근</div><div class="qwrap" id="recentWrap"></div></div>
+    <input class="search" id="search" placeholder="🔍 검색 (별을 눌러 즐겨찾기)">
+    <div id="qlist"></div>
+  </div>
+</div>
+
+<div id="scanBox" style="display:none;position:fixed;inset:0;z-index:60;background:#000;"></div>
+<div class="sheet-bg" id="setBg">
+  <div class="sheet" style="max-height:auto">
+    <div class="grab"></div>
+    <h3>⚙️ 설정 · 사진 AI</h3>
+    <p style="font-size:12px;color:var(--ink2);line-height:1.55;margin-bottom:12px">사진 자동인식을 쓰려면 본인 <b>AI API 키</b>를 넣으세요. 키는 <b>이 기기에만 저장</b>되고 서버로 안 보내집니다. 호출마다 소액 비용(제공사 요금)이 들어요.</p>
+    <label style="font-size:12px;font-weight:700;color:var(--muted)">제공사</label>
+    <select id="setProvider" class="search" style="margin:6px 0 10px">
+      <option value="gemini">Google Gemini (무료 등급 ✓ 추천)</option>
+      <option value="openai">OpenAI (gpt-4o-mini · 소액 과금)</option>
+      <option value="anthropic">Anthropic (Claude · 소액 과금)</option>
+    </select>
+    <label style="font-size:12px;font-weight:700;color:var(--muted)">API 키</label>
+    <input id="setKey" type="password" class="search" placeholder="sk-... 붙여넣기" style="margin:6px 0 6px">
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button id="setSave" style="flex:1;border:0;border-radius:11px;background:var(--blue);color:#fff;font-weight:800;padding:12px;cursor:pointer">저장</button>
+      <button id="setClear" style="border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--ink2);font-weight:700;padding:12px 14px;cursor:pointer">키 삭제</button>
+    </div>
+    <p style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5"><b>무료 키(추천):</b> aistudio.google.com → "Get API key" (Gemini, 무료 등급). 유료: platform.openai.com / console.anthropic.com. 바코드는 키 없이도 됩니다(호스팅 필요).</p>
+  </div>
+</div>
+<script>
+var KEYS=["carb","protein","fat","satfat","transfat","chol","sugar","fiber","sodium","purine"];
+var TARGETS={kcal:1750,carb:167,protein:140,fat:58,sugar:50,satfat:20,fiber:25,sodium:2000,chol:300,transfat:2,purine:400};
+// [emoji,name,serving,kcal,carb,protein,fat,satfat,transfat,chol,sugar,fiber,sodium,purine]
+var DB=[
+ ["🥟","만두국","1그릇",480,55,20,18,6,0.2,60,4,3,1300,110],
+ ["🍪","빅파이(크라운)","2개",320,48,3,13,8,0,4,28,1,150,10],
+ ["🍫","두바이 초콜릿","100g",525,50,7.5,32.5,15,0.3,10,45,3,60,5],
+ ["🍗","닭가슴살","100g",165,0,31,3.6,1,0,85,0,0,74,175],
+ ["🥚","계란","1개",78,0.4,6,5,1.6,0,185,0,0,62,5],
+ ["🥛","그릭요거트","100g",97,4,9,5,3,0,10,4,0,36,0],
+ ["🧊","두부","반 모",120,3,13,7,1,0,0,0.5,1,10,55],
+ ["🍚","흰쌀밥","1공기",310,69,6,0.5,0.1,0,0,0,1,3,15],
+ ["🌭","닭가슴살 소시지","1개",95,3,13,3,1,0,40,1,0,380,80],
+ ["🐟","연어구이","100g",208,0,20,13,3,0,55,0,0,60,170],
+ ["🥤","단백질 쉐이크","1스쿱",120,3,24,1.5,0.5,0,30,1,1,130,5],
+ ["🍌","바나나","1개",105,27,1.3,0.3,0.1,0,0,14,3,1,5],
+ ["🍜","라면","1개",500,79,10,16,8,0,0,5,3,1790,30],
+ ["🥗","닭가슴살 샐러드","1인분",320,18,32,14,3,0,80,6,6,540,120],
+ ["🥤","골드스탠다드 웨이 4스쿱","4스쿱",480,12,96,4,2,0,120,4,4,520,20],
+ ["🌰","아몬드 10알","10알",69,2.6,2.5,6,0.5,0,0,0.5,1.5,0,5]
+];
+function toObj(f){var o={emo:f[0],name:f[1],serving:f[2],kcal:f[3]};KEYS.forEach(function(k,i){o[k]=f[4+i];});return o;}
+function fmt(n){return (Math.round(n*10)/10).toLocaleString("ko-KR");}
+function dstr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function parseD(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+
+// ---------- 저장/불러오기 (기기에 저장) ----------
+var SKEY="sikdan_v1";
+function save(){try{localStorage.setItem(SKEY,JSON.stringify(store));toast();}catch(e){}}
+function load(){
+  try{var s=JSON.parse(localStorage.getItem(SKEY));if(s&&s.days)return s;}catch(e){}
+  var seed={seq:100,favs:[14,3,4,5,7,6],days:{}};
+  seed.suppTaken={};
+  return seed;
+}
+var store=load();
+var DEFAULT_SUPPS=[
+  {emo:"💊",name:"세노비스 트리플러스 포맨 이뮨",note:"남성 종합비타민 · 면역(비타민C·D·아연)",type:"multi"},
+  {emo:"🦠",name:"세노비스 유산균",note:"프로바이오틱",type:"probiotic"},
+  {emo:"💪",name:"크레아틴",note:"근력·근육 유지 (하루 3~5g)",type:"creatine"}
+];
+store.supps=DEFAULT_SUPPS.slice();   // 영양제 목록은 항상 최신 정의로 고정
+if(!store.suppTaken)store.suppTaken={};
+// 권장 미량영양소 (2020/2025 한국인 영양소 섭취기준, 성인 남성) [이름, 권장량, 보충하는 영양제 종류]
+var MICROS=[
+ ["비타민 C","100mg",["multi","immune"]],["비타민 D","10μg",["multi","immune"]],["아연","10mg",["multi","immune"]],
+ ["비타민 A","800μg",["multi"]],["비타민 E","12mg",["multi"]],["엽산","400μg",["multi"]],
+ ["비타민 B12","2.4μg",["multi"]],["나이아신","16mg",["multi"]],["마그네슘","360mg",["multi"]],
+ ["철","10mg",["multi"]],["칼슘","800mg",[]],["칼륨","3,500mg",[]]
+];
+var view=dstr(new Date());
+if(!store.days[view])store.days[view]=[];
+var conds={lipid:false,gout:false};
+var recent=[];
+
+function dayLog(){return store.days[view]||[];}
+function toast(){var t=document.getElementById("savedToast");t.classList.add("show");setTimeout(function(){t.classList.remove("show");},900);}
+function totals(list){var t={kcal:0};KEYS.forEach(function(k){t[k]=0;});
+  (list||dayLog()).forEach(function(e){t.kcal+=e.kcal;KEYS.forEach(function(k){t[k]+=e[k]||0;});});return t;}
+function meal(){var h=new Date().getHours();return h<10?"아침":h<15?"점심":h<21?"저녁":"간식";}
+function addFood(i){if(!store.days[view])store.days[view]=[];
+  store.days[view].push(Object.assign(toObj(DB[i]),{id:store.seq++,meal:meal()}));
+  recent=[i].concat(recent.filter(function(x){return x!==i;})).slice(0,6);save();render();}
+function delEntry(id){store.days[view]=dayLog().filter(function(e){return e.id!=id;});save();render();}
+
+function weekInfo(){
+  var d=parseD(view),dow=(d.getDay()+6)%7,mon=new Date(d);mon.setDate(d.getDate()-dow);
+  var sum=0,cnt=0;
+  for(var i=0;i<7;i++){var dd=new Date(mon);dd.setDate(mon.getDate()+i);var k=dstr(dd);
+    if(store.days[k]&&store.days[k].length){sum+=totals(store.days[k]).kcal;cnt++;}}
+  return {avg:cnt?Math.round(sum/cnt):0,days:cnt};
+}
+
+// ---------- 📈 주간 추세 그래프 (최근 14일, view 날짜 기준) ----------
+function renderTrend(){
+  var W=["일","월","화","수","목","금","토"],end=parseD(view),days=[];
+  for(var i=13;i>=0;i--){var d=new Date(end);d.setDate(end.getDate()-i);var k=dstr(d);
+    var list=store.days[k]||[];days.push({key:k,d:d,t:list.length?totals(list):null});}
+  var VW=472,VH=168,padL=6,padR=44,padT=12,plotH=100,baseY=padT+plotH;
+  var target=TARGETS.kcal,maxV=target*1.25;
+  days.forEach(function(x){if(x.t&&x.t.kcal>maxV)maxV=x.t.kcal;});
+  maxV*=1.05;
+  var n=days.length,slot=(VW-padL-padR)/n,bw=Math.min(20,slot-4);
+  function y(v){return baseY-(v/maxV)*plotH;}
+  function barPath(x0,yTop,w,h){var r=Math.min(3,w/2,h);
+    return "M"+x0+","+(yTop+h)+" L"+x0+","+(yTop+r)+" Q"+x0+","+yTop+" "+(x0+r)+","+yTop+
+      " L"+(x0+w-r)+","+yTop+" Q"+(x0+w)+","+yTop+" "+(x0+w)+","+(yTop+r)+" L"+(x0+w)+","+(yTop+h)+" Z";}
+  var ty=y(target);
+  var svg='<svg class="trend-svg" viewBox="0 0 '+VW+' '+VH+'" role="img" aria-label="최근 14일 칼로리·단백질 추세">';
+  svg+='<line x1="'+padL+'" y1="'+ty+'" x2="'+(VW-padR+6)+'" y2="'+ty+'" stroke="var(--muted)" stroke-dasharray="4 4" stroke-width="1" opacity=".7"/>';
+  svg+='<text x="'+(VW-padR+10)+'" y="'+(ty-2)+'" font-size="9" fill="var(--muted)">목표</text>';
+  svg+='<text x="'+(VW-padR+10)+'" y="'+(ty+9)+'" font-size="9" fill="var(--muted)">'+target.toLocaleString("ko-KR")+'</text>';
+  days.forEach(function(x,i){
+    var cx=padL+slot*i+slot/2;
+    if(i%2===(n-1)%2)svg+='<text x="'+cx+'" y="'+(VH-3)+'" font-size="8.5" fill="var(--muted)" text-anchor="middle">'+(x.d.getMonth()+1)+'/'+x.d.getDate()+'</text>';
+    if(x.t){
+      var h=Math.max(3,baseY-y(x.t.kcal)),over=x.t.kcal>target;
+      svg+='<path d="'+barPath(cx-bw/2,baseY-h,bw,h)+'" fill="'+(over?'var(--crit)':'var(--blue)')+'"'+(x.key===view?'':' opacity=".8"')+'/>';
+      svg+='<circle cx="'+cx+'" cy="'+(baseY+13)+'" r="3.2" fill="'+(x.t.protein>=TARGETS.protein?'var(--good)':'var(--track)')+'"'+(x.t.protein>=TARGETS.protein?'':' stroke="var(--muted)" stroke-width=".6"')+'/>';
+    }else{
+      svg+='<circle cx="'+cx+'" cy="'+(baseY-1.5)+'" r="1.5" fill="var(--track)"/>';
+    }
+    svg+='<rect data-i="'+i+'" x="'+(padL+slot*i)+'" y="0" width="'+slot+'" height="'+(VH-14)+'" fill="transparent" style="cursor:pointer"/>';
+  });
+  svg+='</svg>';
+  document.getElementById("trend").innerHTML=svg;
+  var det=document.getElementById("trendDetail");
+  det.innerHTML='막대를 탭하면 상세 · <span style="color:var(--good)">●</span> 단백질 '+TARGETS.protein+'g 달성일';
+  document.querySelectorAll('#trend rect[data-i]').forEach(function(r){r.onclick=function(){
+    var x=days[+r.dataset.i];if(!x.t)return;
+    var diff=Math.round(x.t.kcal-target);
+    det.innerHTML='<b>'+(x.d.getMonth()+1)+'/'+x.d.getDate()+' ('+W[x.d.getDay()]+')</b> · '+
+      Math.round(x.t.kcal).toLocaleString("ko-KR")+'kcal ('+(diff>0?'+'+diff.toLocaleString("ko-KR")+' 초과':Math.abs(diff).toLocaleString("ko-KR")+' 여유')+') · 단백질 '+fmt(x.t.protein)+'g'+(x.t.protein>=TARGETS.protein?' ✓':'');
+  };});
+  function wkStat(offset){
+    var d=parseD(view),dow=(d.getDay()+6)%7,mon=new Date(d);mon.setDate(d.getDate()-dow+offset*7);
+    var sum=0,cnt=0,pOk=0;
+    for(var i=0;i<7;i++){var dd=new Date(mon);dd.setDate(mon.getDate()+i);var k=dstr(dd);
+      if(store.days[k]&&store.days[k].length){var t=totals(store.days[k]);sum+=t.kcal;cnt++;if(t.protein>=TARGETS.protein)pOk++;}}
+    return {avg:cnt?sum/cnt:0,cnt:cnt,pOk:pOk};
+  }
+  var cur=wkStat(0),prev=wkStat(-1),rep=document.getElementById("trendReport");
+  if(!cur.cnt){rep.innerHTML="이번 주 기록이 아직 없어요.";return;}
+  var deficit=target-cur.avg,pace=Math.round(deficit*7/7700*100)/100;
+  var cmp=prev.cnt?Math.round(cur.avg-prev.avg):null;
+  var parts=["이번 주 평균 <b>"+Math.round(cur.avg).toLocaleString("ko-KR")+"kcal</b>"+(cmp!==null?" (지난주 대비 "+(cmp>=0?"+":"-")+Math.abs(cmp).toLocaleString("ko-KR")+")":"")];
+  if(deficit>0)parts.push("하루 평균 <b>"+Math.round(deficit).toLocaleString("ko-KR")+"kcal 적자</b> → 이 페이스면 주당 약 <b>"+pace+"kg 감량</b> 🎯");
+  else parts.push("평균이 목표를 <b>"+Math.round(-deficit).toLocaleString("ko-KR")+"kcal 초과</b> — 남은 날 가볍게");
+  parts.push("단백질 달성 <b>"+cur.pOk+"/"+cur.cnt+"일</b>");
+  rep.innerHTML="📈 "+parts.join(" · ")+'<br><span style="color:var(--muted);font-size:11px">※ 기록한 날 기준 평균 · 감량 페이스는 지방 1kg≈7,700kcal 가정 추정치</span>';
+}
+
+function render(){
+  var d=parseD(view),W=["일","월","화","수","목","금","토"],td=dstr(new Date());
+  document.getElementById("date").textContent=(view===td?"오늘 · ":"")+(d.getMonth()+1)+"/"+d.getDate()+" ("+W[d.getDay()]+")";
+  var t=totals();
+  var pct=Math.min(t.kcal/TARGETS.kcal,1),circ=2*Math.PI*51,ring=document.getElementById("ring");
+  ring.setAttribute("stroke-dashoffset",circ*(1-pct));
+  ring.setAttribute("stroke",t.kcal>TARGETS.kcal?"var(--crit)":"var(--blue)");
+  document.getElementById("kcalNow").textContent=Math.round(t.kcal).toLocaleString("ko-KR");
+  var left=TARGETS.kcal-t.kcal,kl=document.getElementById("kcalLeft");
+  if(left>=0){kl.textContent=Math.round(left).toLocaleString("ko-KR")+" 남음";kl.style.color="var(--good)";}
+  else{kl.textContent=Math.round(-left).toLocaleString("ko-KR")+" 초과";kl.style.color="var(--crit)";}
+  var wi=weekInfo();
+  document.getElementById("weekAvg").textContent=wi.avg?wi.avg.toLocaleString("ko-KR"):"—";
+  document.getElementById("weekSub").textContent=wi.days+"일 기록 · 목표 1,750";
+
+  var mac=[["carb","탄수","var(--yellow)","budget"],["protein","단백질","var(--blue)","target"],["fat","지방","var(--violet)","budget"]];
+  document.getElementById("macros").innerHTML=mac.map(function(m){return nutRow(m[1],t[m[0]],TARGETS[m[0]],"g",m[3],m[2]);}).join("");
+  var pDef=TARGETS.protein-t.protein,hint=document.getElementById("macroHint");
+  if(t.kcal===0)hint.innerHTML="🍽 아직 기록이 없어요. 아래 ＋로 추가하세요.";
+  else if(pDef>5)hint.innerHTML="🎯 <b>단백질 "+fmt(pDef)+"g 부족.</b> 지방 적고 단백질 높은 걸로 — 닭가슴살·계란·그릭요거트·쉐이크.";
+  else hint.innerHTML="✅ 단백질 목표를 거의 채웠어요!";
+
+  var hi=[["sugar","당류","g","limit",1],["satfat","포화지방","g","limit",1],["fiber","식이섬유","g","target",1],
+    ["sodium","나트륨","mg","limit",1],["chol","콜레스테롤","mg","limit",conds.lipid],
+    ["transfat","트랜스지방","g","limit",conds.lipid],["purine","퓨린","mg","limit",conds.gout]];
+  document.getElementById("health").innerHTML=hi.filter(function(h){return h[4];}).map(function(h){
+    return nutRow(h[1],t[h[0]],TARGETS[h[0]],h[2],h[3],"var(--muted)",true);}).join("");
+  renderLog(t);renderSupps();renderMicros();renderTrend();
+}
+function renderMicros(){
+  var taken=store.suppTaken[view]||{};
+  var types={};store.supps.forEach(function(s,i){if(taken[i])types[s.type]=1;});
+  var covN=0;
+  var html=MICROS.map(function(m){
+    var cov=m[2].some(function(t){return types[t];});if(cov)covN++;
+    var chip=cov?'<span class="chip c-good">✓ 보충</span>'
+      :(m[2].length?'<span class="chip" style="background:var(--track);color:var(--muted)">식품/영양제로</span>'
+                   :'<span class="chip c-warn">식품으로</span>');
+    return '<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--grid)">'+
+      '<span style="font-size:13.5px;font-weight:700">'+m[0]+' <span style="color:var(--muted);font-weight:500;font-size:12px">'+m[1]+'</span></span>'+chip+'</div>';
+  }).join("");
+  document.getElementById("microTitle").textContent="🥗 권장 미량영양소 · "+covN+"/"+MICROS.length+" 보충";
+  document.getElementById("micros").innerHTML=html;
+}
+function renderSupps(){
+  var taken=store.suppTaken[view]||{},cnt=0;
+  var html=store.supps.map(function(s,i){
+    var on=!!taken[i];if(on)cnt++;
+    return '<div class="supp" data-i="'+i+'" style="display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--grid);cursor:pointer">'+
+      '<div style="width:24px;height:24px;flex:0 0 auto;border-radius:7px;border:2px solid '+(on?"var(--good)":"var(--border)")+';background:'+(on?"var(--good)":"transparent")+';color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800">'+(on?"✓":"")+'</div>'+
+      '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700">'+s.emo+' '+s.name+'</div><div style="font-size:11.5px;color:var(--muted)">'+s.note+'</div></div>'+
+      '<span style="font-size:11.5px;font-weight:800;color:'+(on?"var(--good)":"var(--muted)")+'">'+(on?"먹음":"안 먹음")+'</span></div>';
+  }).join("");
+  document.getElementById("suppTitle").textContent="💊 영양제 · "+cnt+"/"+store.supps.length+(cnt===store.supps.length&&cnt?" ✓":"");
+  var box=document.getElementById("supps");box.innerHTML=html;
+  box.querySelectorAll(".supp").forEach(function(el){el.onclick=function(){
+    var i=+el.dataset.i;if(!store.suppTaken[view])store.suppTaken[view]={};
+    store.suppTaken[view][i]=!store.suppTaken[view][i];save();renderSupps();renderMicros();};});
+}
+function nutRow(label,val,goal,unit,type,color,noDot){
+  var p=Math.min(val/goal,1)*100,cls,txt,bc;
+  if(type==="target"){
+    if(val>=goal){cls="c-good";txt="✓ 달성";bc="var(--good)";}
+    else{cls="c-warn";txt=fmt(goal-val)+unit+" 부족";bc=color;}
+  }else{
+    if(val>goal){cls="c-crit";txt="초과 +"+fmt(val-goal)+unit;bc="var(--crit)";p=100;}
+    else{cls="c-good";txt="여유 "+fmt(goal-val)+unit;bc=(color==="var(--muted)"?"var(--good)":color);}
+  }
+  var dot=noDot?"":'<i style="background:'+color+'"></i>';
+  return '<div class="nrow"><div class="top"><span class="nm">'+dot+label+'</span>'+
+    '<span class="val"><b>'+fmt(val)+'</b> / '+fmt(goal)+unit+'</span></div>'+
+    '<div class="barwrap"><div class="bar"><span style="width:'+p+'%;background:'+bc+'"></span></div>'+
+    '<span class="chip '+cls+'">'+txt+'</span></div></div>';
+}
+function renderLog(t){
+  document.getElementById("logTitle").textContent="먹은 음식 · "+dayLog().length+"개 · "+Math.round(t.kcal).toLocaleString("ko-KR")+"kcal";
+  var meals={"아침":[],"점심":[],"저녁":[],"간식":[]},html="";
+  dayLog().forEach(function(e){(meals[e.meal]||meals["간식"]).push(e);});
+  ["아침","점심","저녁","간식"].forEach(function(m){
+    if(!meals[m].length)return;
+    html+='<div class="mlabel">'+m+'</div>';
+    meals[m].forEach(function(e){
+      html+='<div class="entry"><div class="emo">'+e.emo+'</div><div class="info">'+
+        '<div class="en">'+e.name+'</div><div class="es">'+e.serving+' · 단백 '+fmt(e.protein)+'g</div></div>'+
+        '<div class="kc">'+e.kcal+'</div><button class="del" data-id="'+e.id+'">×</button></div>';});
+  });
+  document.getElementById("log").innerHTML=html||'<div style="color:var(--muted);font-size:13px;padding:10px 0;">기록 없음 — 아래 ＋로 추가</div>';
+  document.querySelectorAll(".del").forEach(function(b){b.onclick=function(){delEntry(b.dataset.id);};});
+}
+
+document.getElementById("prev").onclick=function(){var d=parseD(view);d.setDate(d.getDate()-1);view=dstr(d);if(!store.days[view])store.days[view]=[];render();};
+document.getElementById("next").onclick=function(){var d=parseD(view);d.setDate(d.getDate()+1);view=dstr(d);if(!store.days[view])store.days[view]=[];render();};
+document.querySelectorAll(".cchip").forEach(function(c){c.onclick=function(){conds[c.dataset.cond]=!conds[c.dataset.cond];c.dataset.on=conds[c.dataset.cond]?"1":"0";render();};});
+
+var sb=document.getElementById("sheetBg");
+function openSheet(){sb.classList.add("open");document.getElementById("search").value="";document.getElementById("photoResult").innerHTML="";buildQuick();qlist("");}
+document.getElementById("openSheet").onclick=openSheet;
+sb.onclick=function(e){if(e.target===sb)sb.classList.remove("open");};
+function chipHTML(i){var f=DB[i];return '<div class="qchip" data-i="'+i+'"><div class="qc-n">'+f[0]+' '+f[1]+'</div><div class="qc-k"><b>＋</b> 단백 '+f[5]+' · '+f[3]+'kcal</div></div>';}
+function buildQuick(){
+  document.getElementById("favWrap").innerHTML=store.favs.map(function(i){return chipHTML(i);}).join("");
+  var rs=document.getElementById("recentSec");
+  if(recent.length){rs.style.display="";document.getElementById("recentWrap").innerHTML=recent.map(function(i){return chipHTML(i);}).join("");}else rs.style.display="none";
+  document.querySelectorAll(".qchip").forEach(function(c){c.onclick=function(){addFood(+c.dataset.i);sb.classList.remove("open");};});
+}
+document.getElementById("search").oninput=function(){qlist(this.value.trim());};
+function qlist(q){
+  var L=DB.filter(function(f){return !q||f[1].indexOf(q)>=0;});
+  document.getElementById("qlist").innerHTML=L.map(function(f){var i=DB.indexOf(f);var on=store.favs.indexOf(i)>=0;
+    return '<div class="qitem" data-i="'+i+'"><span class="emo">'+f[0]+'</span><span class="star" data-star="'+i+'">'+(on?"⭐":"☆")+'</span>'+
+      '<span class="qn">'+f[1]+' <span style="color:var(--muted);font-weight:400;">'+f[2]+'</span></span>'+
+      '<span class="qk">단백 '+f[5]+' · '+f[3]+'kcal</span><span class="add">＋</span></div>';}).join("")||
+    '<div style="color:var(--muted);font-size:13px;padding:12px;">결과 없음</div>';
+  document.querySelectorAll(".qitem").forEach(function(it){it.onclick=function(e){if(e.target.dataset.star!==undefined)return;addFood(+it.dataset.i);sb.classList.remove("open");};});
+  document.querySelectorAll(".star").forEach(function(s){s.onclick=function(e){e.stopPropagation();var i=+s.dataset.star,k=store.favs.indexOf(i);if(k>=0)store.favs.splice(k,1);else store.favs.unshift(i);save();buildQuick();qlist(document.getElementById("search").value.trim());};});
+}
+
+document.getElementById("mPhoto").onclick=function(){document.getElementById("photoInput").click();};
+document.getElementById("mBarcode").onclick=function(){showCapture("barcode");};
+document.getElementById("mManual").onclick=function(){document.getElementById("search").focus();};
+document.getElementById("photoInput").onchange=function(e){var file=e.target.files&&e.target.files[0];if(!file)return;showCapture("photo",URL.createObjectURL(file));e.target.value="";};
+function showCapture(kind,url){
+  var img=url?'<img src="'+url+'" alt="음식">':'';
+  var title=kind==="photo"?"📸 사진 받았어요":"🏷 바코드 스캔";
+  var body=kind==="photo"?"실제 버전에선 이 자리에서 <b>AI가 자동 인식</b>합니다. 지금은 이 사진을 <b>채팅으로 보내주면</b> 제가 분석해 알려드려요.":"실제 버전에선 <b>제품 DB 조회</b>로 자동 입력. 지금은 제품명을 검색하거나 채팅으로 알려주세요.";
+  document.getElementById("photoResult").innerHTML='<div class="photobox">'+img+'<div class="pt">'+title+'</div><p>'+body+'</p></div>';
+  document.querySelector(".sheet").scrollTop=0;
+}
+
+document.getElementById("exportBtn").onclick=function(){
+  var head=["날짜","끼니","음식","양","칼로리"].concat(KEYS);
+  var rows=[head.join(",")];
+  Object.keys(store.days).sort().forEach(function(dt){(store.days[dt]||[]).forEach(function(e){
+    rows.push([dt,e.meal,e.name,e.serving,e.kcal].concat(KEYS.map(function(k){return e[k];})).join(","));});});
+  var blob=new Blob(["﻿"+rows.join("\n")],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="식단기록.csv";a.click();
+};
+
+render();
+
+// ================= 사진 AI + 바코드 실동작 =================
+var VKEY="sikdan_ai";
+function aiCfg(){try{return JSON.parse(localStorage.getItem(VKEY))||{};}catch(e){return {};}}
+function setAiCfg(c){try{localStorage.setItem(VKEY,JSON.stringify(c));}catch(e){}}
+
+var AI_PROMPT="이 음식 사진을 보고 한국인 1인분 기준 영양성분을 추정해라. 반드시 JSON만 출력(설명 금지). 형식: "+
+ '{"name":"음식명(한국어)","serving":"양","kcal":정수,"carb":g,"protein":g,"fat":g,"satfat":g,"transfat":g,"chol":mg,"sugar":g,"fiber":g,"sodium":mg,"purine":mg}';
+
+// ---- 결과 카드(사진AI/바코드 공용): 확인 후 추가 ----
+function showResultCard(obj,note){
+  var pr=document.getElementById("photoResult");
+  var rows=[["칼로리",obj.kcal+"kcal"],["탄수",fmt(obj.carb)+"g"],["단백",fmt(obj.protein)+"g"],["지방",fmt(obj.fat)+"g"],
+    ["당류",fmt(obj.sugar)+"g"],["나트륨",fmt(obj.sodium)+"mg"]];
+  pr.innerHTML='<div class="photobox"><div class="pt">✅ '+(obj.name||"인식된 음식")+' <span style="color:var(--muted);font-weight:500">· '+(obj.serving||"")+'</span></div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:12.5px;margin:8px 0">'+
+    rows.map(function(r){return '<div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">'+r[0]+'</span><b>'+r[1]+'</b></div>';}).join("")+'</div>'+
+    (note?'<p style="color:var(--muted)">'+note+'</p>':'')+
+    '<button id="confirmAdd" style="width:100%;margin-top:8px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:800;padding:11px;font-size:14px;cursor:pointer">＋ 오늘 기록에 추가</button></div>';
+  document.getElementById("confirmAdd").onclick=function(){addCustom(obj);sb.classList.remove("open");};
+  document.querySelector(".sheet").scrollTop=0;
+}
+function loadingCard(msg){document.getElementById("photoResult").innerHTML='<div class="photobox"><div class="pt">⏳ '+msg+'</div><p style="color:var(--muted)">잠시만요…</p></div>';document.querySelector(".sheet").scrollTop=0;}
+function errCard(msg){document.getElementById("photoResult").innerHTML='<div class="photobox"><div class="pt">⚠️ 안 됐어요</div><p>'+msg+'</p></div>';document.querySelector(".sheet").scrollTop=0;}
+function num(x){x=parseFloat(x);return isNaN(x)?0:Math.round(x*10)/10;}
+function addCustom(o){if(!store.days[view])store.days[view]=[];
+  store.days[view].push({emo:o.emo||"🍽",name:o.name||"음식",serving:o.serving||"1인분",kcal:Math.round(num(o.kcal)),
+    carb:num(o.carb),protein:num(o.protein),fat:num(o.fat),satfat:num(o.satfat),transfat:num(o.transfat),
+    chol:num(o.chol),sugar:num(o.sugar),fiber:num(o.fiber),sodium:num(o.sodium),purine:num(o.purine),id:store.seq++,meal:meal()});
+  save();render();}
+
+// ---- 사진 → AI ----
+document.getElementById("mPhoto").onclick=function(){document.getElementById("photoInput").click();};
+document.getElementById("mManual").onclick=function(){document.getElementById("search").focus();};
+document.getElementById("photoInput").onchange=function(e){
+  var file=e.target.files&&e.target.files[0];if(!file)return;e.target.value="";
+  var cfg=aiCfg();
+  if(!cfg.key){
+    var url=URL.createObjectURL(file);
+    document.getElementById("photoResult").innerHTML='<div class="photobox"><img src="'+url+'" alt="음식"><div class="pt">📸 사진 받았어요</div>'+
+      '<p>AI 자동인식을 쓰려면 <b>⚙️ 설정에서 API 키</b>를 넣어주세요. 키 없이 쓰려면 이 사진을 <b>채팅으로 보내주면</b> 제가 분석해 드려요.</p></div>';
+    document.querySelector(".sheet").scrollTop=0;return;
+  }
+  var reader=new FileReader();
+  reader.onload=function(){analyzePhoto(cfg,reader.result,file.type);};
+  reader.readAsDataURL(file);
+};
+function analyzePhoto(cfg,dataUrl,mime){
+  loadingCard("AI가 사진 분석 중");
+  var b64=dataUrl.split(",")[1];
+  var p= cfg.provider==="anthropic" ? callAnthropic(cfg.key,b64,mime)
+       : cfg.provider==="gemini"    ? callGemini(cfg.key,b64,mime)
+       : callOpenAI(cfg.key,dataUrl);
+  p.then(function(obj){obj.emo="📷";showResultCard(obj,"AI 추정값 · 필요하면 라벨로 보정하세요");})
+   .catch(function(err){errCard("AI 호출 실패: "+(err&&err.message||err)+"<br>키/모델/네트워크를 확인하거나 채팅으로 사진을 보내주세요.");});
+}
+function parseJSON(t){try{return JSON.parse(t);}catch(e){var m=t&&t.match(/\{[\s\S]*\}/);if(m)return JSON.parse(m[0]);throw new Error("JSON 파싱 실패");}}
+
+// ---- 텍스트 → AI 분석 (여러 음식 자동 추가) ----
+var TEXT_PROMPT="너는 영양 분석기다. 사용자가 한국어로 먹은 음식을 적으면 각 음식의 영양성분을 추정하라(양이 명시되면 그 양, 없으면 1인분). 반드시 JSON만 출력. 형식: "+
+ '{"items":[{"name":"음식명","serving":"양","kcal":정수,"carb":g,"protein":g,"fat":g,"satfat":g,"transfat":g,"chol":mg,"sugar":g,"fiber":g,"sodium":mg,"purine":mg}]}. 여러 음식이면 배열에 각각 분리.';
+function coachingLine(){
+  var t=totals(),out=[];
+  out.push("오늘 "+Math.round(t.kcal).toLocaleString("ko-KR")+"kcal · 단백질 "+fmt(t.protein)+"g");
+  if(t.kcal>TARGETS.kcal)out.push("⚠ 칼로리 목표 초과 — 남은 끼니 가볍게");
+  else out.push(Math.round(TARGETS.kcal-t.kcal).toLocaleString("ko-KR")+"kcal 여유");
+  var pd=TARGETS.protein-t.protein;
+  if(pd>5)out.push("단백질 "+fmt(pd)+"g 부족 — 살코기·쉐이크 추천");
+  else out.push("단백질 목표 거의 달성 👍");
+  return out.join(" · ");
+}
+document.getElementById("analyzeText").onclick=function(){
+  var text=(document.getElementById("foodText").value||"").trim();
+  if(!text){document.getElementById("foodText").focus();return;}
+  var cfg=aiCfg();
+  if(!cfg.key){errCard("텍스트 자동분석은 <b>⚙️ 설정에서 API 키</b>를 넣어야 돼요 (Gemini 무료 등급 추천). 키 없이 쓰려면 이 내용을 <b>채팅으로 보내주면</b> 제가 분석해 드려요.");return;}
+  analyzeText(cfg,text);
+};
+function analyzeText(cfg,text){
+  loadingCard("AI가 분석 중 …");
+  callTextAI(cfg,text).then(function(res){
+    var items=(res&&res.items)||[];
+    if(!items.length){errCard("분석 결과가 없어요. 좀 더 구체적으로 적어보세요.");return;}
+    items.forEach(function(o){o.emo=o.emo||"🍽";addCustom(o);});
+    document.getElementById("foodText").value="";
+    var names=items.map(function(o){return o.name+"("+o.kcal+")";}).join(", ");
+    document.getElementById("photoResult").innerHTML='<div class="photobox"><div class="pt">✅ '+items.length+'개 추가됨</div>'+
+      '<p style="margin-bottom:6px">'+names+'</p><p style="color:var(--ink2)"><b>'+coachingLine()+'</b></p></div>';
+    document.querySelector(".sheet").scrollTop=0;
+  }).catch(function(e){errCard("분석 실패: "+((e&&e.message)||e)+"<br>키/네트워크 확인, 또는 채팅으로 알려주세요.");});
+}
+function callTextAI(cfg,text){
+  if(cfg.provider==="anthropic")return callAnthropicText(cfg.key,text);
+  if(cfg.provider==="gemini")return callGeminiText(cfg.key,text);
+  return callOpenAIText(cfg.key,text);
+}
+function callOpenAIText(key,text){
+  return fetch("https://api.openai.com/v1/chat/completions",{method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+    body:JSON.stringify({model:"gpt-4o-mini",max_tokens:700,response_format:{type:"json_object"},
+      messages:[{role:"user",content:TEXT_PROMPT+"\n\n입력: "+text}]})})
+    .then(function(r){return r.json();}).then(function(j){if(j.error)throw new Error(j.error.message);return parseJSON(j.choices[0].message.content);});
+}
+function callAnthropicText(key,text){
+  return fetch("https://api.anthropic.com/v1/messages",{method:"POST",
+    headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+    body:JSON.stringify({model:"claude-3-5-sonnet-20241022",max_tokens:700,
+      messages:[{role:"user",content:TEXT_PROMPT+"\n\n입력: "+text}]})})
+    .then(function(r){return r.json();}).then(function(j){if(j.error)throw new Error(j.error.message);return parseJSON(j.content[0].text);});
+}
+// Gemini 모델 폴백: 무료 등급은 모델당 하루 20회 → 한도/오류 시 다음 모델로 자동 전환
+var GEMINI_MODELS=["gemini-2.5-flash","gemini-2.5-flash-lite","gemini-flash-latest"];
+function geminiFetch(key,body,mi,errs){
+  mi=mi||0;errs=errs||[];
+  return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+GEMINI_MODELS[mi]+":generateContent?key="+encodeURIComponent(key),{
+    method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+    .then(function(r){return r.json();})
+    .then(function(j){
+      if(j.error||!j.candidates){
+        var msg=((j.error&&j.error.message)||"응답 없음");
+        errs.push("["+GEMINI_MODELS[mi]+"] "+(msg.length>90?msg.slice(0,90)+"…":msg));
+        if(mi+1<GEMINI_MODELS.length)return geminiFetch(key,body,mi+1,errs);
+        throw new Error(errs.join("<br>"));
+      }
+      return parseJSON(j.candidates[0].content.parts[0].text);
+    });
+}
+function callGeminiText(key,text){
+  return geminiFetch(key,{contents:[{parts:[{text:TEXT_PROMPT+"\n\n입력: "+text}]}],generationConfig:{response_mime_type:"application/json"}});
+}
+function callOpenAI(key,dataUrl){
+  return fetch("https://api.openai.com/v1/chat/completions",{method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+    body:JSON.stringify({model:"gpt-4o-mini",max_tokens:400,response_format:{type:"json_object"},
+      messages:[{role:"user",content:[{type:"text",text:AI_PROMPT},{type:"image_url",image_url:{url:dataUrl}}]}]})})
+    .then(function(r){return r.json();}).then(function(j){if(j.error)throw new Error(j.error.message);return parseJSON(j.choices[0].message.content);});
+}
+function callGemini(key,b64,mime){
+  return geminiFetch(key,{contents:[{parts:[{text:AI_PROMPT},{inline_data:{mime_type:mime,data:b64}}]}],generationConfig:{response_mime_type:"application/json"}});
+}
+function callAnthropic(key,b64,mime){
+  return fetch("https://api.anthropic.com/v1/messages",{method:"POST",
+    headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+    body:JSON.stringify({model:"claude-3-5-sonnet-20241022",max_tokens:400,
+      messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:mime,data:b64}},{type:"text",text:AI_PROMPT}]}]})})
+    .then(function(r){return r.json();}).then(function(j){if(j.error)throw new Error(j.error.message);return parseJSON(j.content[0].text);});
+}
+
+// ---- 바코드 → Open Food Facts ----
+document.getElementById("mBarcode").onclick=function(){startScan();};
+var scanner=null;
+function startScan(){
+  var host=document.getElementById("scanBox");host.style.display="block";
+  if(typeof Html5Qrcode==="undefined"){host.style.display="none";errCard("바코드 스캐너 로딩 실패(인터넷 필요). 검색으로 추가하거나 채팅으로 알려주세요.");return;}
+  if(!location.protocol.startsWith("https")&&location.hostname!=="localhost"){
+    host.style.display="none";errCard("카메라는 <b>https 주소로 호스팅한 뒤</b> 열어야 작동해요. 지금은 검색으로 추가하세요.");return;}
+  scanner=new Html5Qrcode("scanBox");
+  scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:250,height:150}},
+    function(code){stopScan();lookupBarcode(code);},function(){}).catch(function(e){host.style.display="none";errCard("카메라를 열 수 없어요: "+e);});
+}
+function stopScan(){var host=document.getElementById("scanBox");if(scanner){scanner.stop().then(function(){scanner.clear();host.style.display="none";}).catch(function(){host.style.display="none";});}else host.style.display="none";}
+function lookupBarcode(code){
+  loadingCard("바코드 조회 중 ("+code+")");
+  fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json?fields=product_name,product_name_ko,nutriments,serving_size")
+   .then(function(r){return r.json();})
+   .then(function(j){
+     if(j.status!==1||!j.product){errCard("이 제품은 무료 DB에 없어요(국내 제품은 많이 없어요). 뒷면 라벨을 <b>채팅으로</b> 보내주면 넣어드릴게요.");return;}
+     var n=j.product.nutriments||{},g=function(k){return num(n[k+"_100g"]);};
+     var obj={emo:"🏷",name:j.product.product_name_ko||j.product.product_name||("제품 "+code),serving:"100g",
+       kcal:Math.round(num(n["energy-kcal_100g"])),carb:g("carbohydrates"),protein:g("proteins"),fat:g("fat"),
+       satfat:g("saturated-fat"),transfat:g("trans-fat"),chol:0,sugar:g("sugars"),fiber:g("fiber"),
+       sodium:Math.round(num(n["sodium_100g"])*1000),purine:0};
+     showResultCard(obj,"Open Food Facts · 100g 기준");
+   }).catch(function(e){errCard("조회 실패: "+e+"<br>검색으로 추가하거나 채팅으로 알려주세요.");});
+}
+
+// ---- 설정(⚙️) ----
+document.getElementById("settingsBtn").onclick=function(){
+  var cfg=aiCfg();
+  document.getElementById("setProvider").value=cfg.provider||"gemini";
+  document.getElementById("setKey").value=cfg.key||"";
+  document.getElementById("setBg").classList.add("open");
+};
+document.getElementById("setBg").onclick=function(e){if(e.target.id==="setBg")document.getElementById("setBg").classList.remove("open");};
+document.getElementById("setSave").onclick=function(){
+  setAiCfg({provider:document.getElementById("setProvider").value,key:document.getElementById("setKey").value.trim()});
+  document.getElementById("setBg").classList.remove("open");toast();
+};
+document.getElementById("setClear").onclick=function(){document.getElementById("setKey").value="";setAiCfg({});toast();};
+</script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</body>
+</html>
