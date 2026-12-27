@@ -684,8 +684,7 @@ async function analyzePhoto(cfg,dataUrl,mime,run){
 function parseJSON(t){try{return JSON.parse(t);}catch(e){var m=t&&t.match(/\{[\s\S]*\}/);if(m)return JSON.parse(m[0]);throw new Error("JSON 파싱 실패");}}
 
 // ---- 텍스트 → AI 분석 (여러 음식 자동 추가) ----
-var TEXT_PROMPT="너는 영양 분석기다. 사용자가 한국어로 먹은 음식을 적으면 각 음식의 영양성분을 추정하라(양이 명시되면 그 양, 없으면 1인분). 반드시 JSON만 출력. 형식: "+
- '{"items":[{"name":"음식명","serving":"양","kcal":정수,"carb":g,"protein":g,"fat":g,"satfat":g,"transfat":g,"chol":mg,"sugar":g,"fiber":g,"sodium":mg,"purine":mg}]}. 여러 음식이면 배열에 각각 분리.';
+var TEXT_PROMPT='한국어로 입력한 음식과 섭취량을 기준으로 영양성분을 추정한다. 양이 명시되면 그 양을 사용하고, 없으면 일반적인 1인분을 가정한다. 여러 음식은 각각 나누어 단일 JSON 객체 {"items":[{"name":"음식명","serving":"섭취량","kcal":0,"carb":0,"protein":0,"fat":0,"satfat":0,"transfat":0,"chol":0,"sugar":0,"fiber":0,"sodium":0,"purine":0}]} 형식으로만 반환한다. 숫자는 단위 없이 실제 추정값으로 채운다. kcal은 kcal, 탄수화물·단백질·지방·당류·식이섬유는 g, 콜레스테롤·나트륨·퓨린은 mg이다. 음식이 없거나 판별할 수 없는 입력이면 {"items":[]}를 반환한다.';
 function coachingLine(){
   var t=totals(),out=[];
   out.push("오늘 "+Math.round(t.kcal).toLocaleString("ko-KR")+"kcal · 단백질 "+fmt(t.protein)+"g");
@@ -696,64 +695,88 @@ function coachingLine(){
   else out.push("단백질 목표 거의 달성 👍");
   return out.join(" · ");
 }
+function parseTextNutrition(raw){
+  if(typeof raw!=="string"||!raw.trim())throw new Error("AI가 분석 결과를 반환하지 않았어요.");
+  var result;
+  try{result=parseJSON(raw.trim());}catch(e){throw new Error("AI의 분석 결과를 읽지 못했어요. 다시 시도해주세요.");}
+  var items=Array.isArray(result)?result:result&&Array.isArray(result.items)?result.items:result&&typeof result.name==="string"?[result]:[];
+  if(!items.length)throw new Error("인식된 음식이 없어요. 음식명과 섭취량을 적어주세요.");
+  if(items.length>50)throw new Error("음식이 너무 많아요. 나눠서 입력해주세요.");
+  // 모든 항목을 검증한 다음에만 기록한다.
+  return {items:items.map(function(item){
+    try{return photoParseResult(JSON.stringify(item));}
+    catch(e){throw new Error("일부 음식의 칼로리 또는 영양성분을 읽지 못했어요. 음식명과 양을 확인해 다시 분석해주세요.");}
+  })};
+}
 document.getElementById("analyzeText").onclick=function(){
-  var text=(document.getElementById("foodText").value||"").trim();
-  if(!text){document.getElementById("foodText").focus();return;}
+  var txt=(document.getElementById("foodText").value||"").trim();
+  if(!txt){document.getElementById("foodText").focus();return;}
   var cfg=aiCfg();
-  if(!cfg.key){errCard("텍스트 자동분석은 <b>⚙️ 설정에서 API 키</b>를 넣어야 돼요 (Gemini 무료 등급 추천). 키 없이 쓰려면 이 내용을 <b>채팅으로 보내주면</b> 제가 분석해 드려요.");return;}
-  analyzeText(cfg,text);
+  cfg.provider=cfg.provider||"gemini";cfg.key=(cfg.key||"").trim();
+  if(!cfg.key){errCard("텍스트 자동분석은 <b>⚙️ 설정에서 선택한 AI의 API 키</b>를 저장해주세요.");return;}
+  analyzeText(cfg,txt);
 };
-function analyzeText(cfg,text){
-  loadingCard("AI가 분석 중 …");
-  callTextAI(cfg,text).then(function(res){
-    var items=(res&&res.items)||[];
-    if(!items.length){errCard("분석 결과가 없어요. 좀 더 구체적으로 적어보세요.");return;}
-    items.forEach(function(o){o.emo=o.emo||"🍽";addCustom(o);});
-    document.getElementById("foodText").value="";
-    var names=items.map(function(o){return o.name+"("+o.kcal+")";}).join(", ");
+var textAnalyzing=false;
+async function analyzeText(cfg,txt){
+  if(textAnalyzing)return;
+  textAnalyzing=true;
+  var button=document.getElementById("analyzeText");
+  var input=document.getElementById("foodText");
+  var targetDate=view,originalLabel=button.textContent;
+  button.disabled=true;button.textContent="⏳ 분석 중…";
+  loadingCard("AI가 글을 분석 중");
+  try{
+    var result=await callTextAI(cfg,txt);
+    if(view!==targetDate)throw new Error("분석 중 날짜가 바뀌었어요. 기록할 날짜에서 다시 시도해주세요.");
+    var items=result.items;
+    items.forEach(function(o){o.emo="🍽";addCustom(o);});
+    if(input.value.trim()===txt)input.value="";
+    var names=items.map(function(o){return photoEscape(o.name)+"("+Math.round(o.kcal)+"kcal)";}).join(", ");
     document.getElementById("photoResult").innerHTML='<div class="photobox"><div class="pt">✅ '+items.length+'개 추가됨</div>'+
-      '<p style="margin-bottom:6px">'+names+'</p><p style="color:var(--ink2)"><b>'+coachingLine()+'</b></p></div>';
+      '<p style="margin-bottom:6px">'+names+'</p><p style="color:var(--ink2)"><b>'+photoEscape(coachingLine())+'</b></p></div>';
     document.querySelector(".sheet").scrollTop=0;
-  }).catch(function(e){errCard("분석 실패: "+((e&&e.message)||e)+"<br>키/네트워크 확인, 또는 채팅으로 알려주세요.");});
+  }catch(e){
+    errCard("분석 실패: "+photoEscape(e&&e.message||e)+"<br>입력 내용은 유지했어요. 다시 시도하거나 설정을 확인해주세요.");
+  }finally{
+    textAnalyzing=false;button.disabled=false;button.textContent=originalLabel;
+  }
 }
-function callTextAI(cfg,text){
-  if(cfg.provider==="anthropic")return callAnthropicText(cfg.key,text);
-  if(cfg.provider==="gemini")return callGeminiText(cfg.key,text);
-  return callOpenAIText(cfg.key,text);
+function callTextAI(cfg,txt){
+  if(cfg.provider==="anthropic")return callAnthropicText(cfg.key,txt);
+  if(cfg.provider==="openai")return callOpenAIText(cfg.key,txt);
+  return callGeminiText(cfg.key,txt);
 }
-function callOpenAIText(key,text){
-  return fetch("https://api.openai.com/v1/chat/completions",{method:"POST",
-    headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
-    body:JSON.stringify({model:"gpt-4o-mini",max_tokens:700,response_format:{type:"json_object"},
-      messages:[{role:"user",content:TEXT_PROMPT+"\n\n입력: "+text}]})})
-    .then(function(r){return r.json();}).then(function(j){if(j.error)throw new Error(j.error.message);return parseJSON(j.choices[0].message.content);});
+async function callOpenAIText(key,txt){
+  var j=await photoFetchJson("https://api.openai.com/v1/chat/completions",{"Content-Type":"application/json","Authorization":"Bearer "+key},{model:"gpt-4o-mini",max_tokens:2500,response_format:{type:"json_object"},messages:[{role:"user",content:TEXT_PROMPT+"\n\n입력: "+txt}]},key);
+  var c=j.choices&&j.choices[0];
+  if(!c||!c.message||c.message.refusal||c.finish_reason==="length")throw new Error("OpenAI의 분석 응답이 비어 있거나 중단됐어요.");
+  return parseTextNutrition(c.message.content);
 }
-function callAnthropicText(key,text){
-  return fetch("https://api.anthropic.com/v1/messages",{method:"POST",
-    headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
-    body:JSON.stringify({model:"claude-3-5-sonnet-20241022",max_tokens:700,
-      messages:[{role:"user",content:TEXT_PROMPT+"\n\n입력: "+text}]})})
-    .then(function(r){return r.json();}).then(function(j){if(j.error)throw new Error(j.error.message);return parseJSON(j.content[0].text);});
+async function callAnthropicText(key,txt){
+  var j=await photoFetchJson("https://api.anthropic.com/v1/messages",{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},{model:"claude-haiku-5-5",max_tokens:2500,messages:[{role:"user",content:TEXT_PROMPT+"\n\n입력: "+txt}]},key);
+  if(!Array.isArray(j.content)||j.stop_reason==="max_tokens"||j.stop_reason==="refusal")throw new Error("Claude가 분석 응답을 완료하지 못했어요.");
+  return parseTextNutrition(j.content.filter(function(p){return p.type==="text";}).map(function(p){return p.text;}).join(""));
 }
-// Gemini 모델 폴백: 무료 등급은 모델당 하루 20회 → 한도/오류 시 다음 모델로 자동 전환
-var GEMINI_MODELS=["gemini-2.5-flash","gemini-2.5-flash-lite","gemini-flash-latest"];
-function geminiFetch(key,body,mi,errs){
-  mi=mi||0;errs=errs||[];
-  return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+GEMINI_MODELS[mi]+":generateContent?key="+encodeURIComponent(key),{
-    method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
-    .then(function(r){return r.json();})
-    .then(function(j){
-      if(j.error||!j.candidates){
-        var msg=((j.error&&j.error.message)||"응답 없음");
-        errs.push("["+GEMINI_MODELS[mi]+"] "+(msg.length>90?msg.slice(0,90)+"…":msg));
-        if(mi+1<GEMINI_MODELS.length)return geminiFetch(key,body,mi+1,errs);
-        throw new Error(errs.join("<br>"));
-      }
-      return parseJSON(j.candidates[0].content.parts[0].text);
-    });
-}
-function callGeminiText(key,text){
-  return geminiFetch(key,{contents:[{parts:[{text:TEXT_PROMPT+"\n\n입력: "+text}]}],generationConfig:{response_mime_type:"application/json"}});
+async function callGeminiText(key,txt){
+  // 정상 동작이 확인된 사진 분석과 같은 Gemini 모델·요청 형식을 사용한다.
+  var models=["gemini-3.5-flash-lite","gemini-flash-latest","gemini-2.5-flash-lite"];
+  var last;
+  for(var i=0;i<models.length;i++){
+    var j;
+    try{
+      j=await photoFetchJson("https://generativelanguage.googleapis.com/v1beta/models/"+models[i]+":generateContent",{"Content-Type":"application/json","x-goog-api-key":key},{contents:[{role:"user",parts:[{text:TEXT_PROMPT+"\n\n입력: "+txt}]}],generationConfig:{responseMimeType:"application/json",maxOutputTokens:4096}},key);
+    }catch(e){
+      last=e;
+      var modelUnavailable=(e.status===400||e.status===403)&&/model|모델/i.test(e.detail||"")&&/not found|not supported|not available|permission|access|unsupported|deprecated/i.test(e.detail||"");
+      if(i+1<models.length&&(e.status===404||e.status===429||e.status===503||modelUnavailable))continue;
+      throw e;
+    }
+    var c=j.candidates&&j.candidates[0];
+    if(!c||!c.content||!Array.isArray(c.content.parts)||c.finishReason==="MAX_TOKENS"||c.finishReason==="SAFETY")throw new Error("Gemini가 분석 응답을 완료하지 못했어요. 여러 음식은 나눠서 입력해주세요.");
+    var output=c.content.parts.filter(function(p){return !p.thought&&typeof p.text==="string";}).map(function(p){return p.text;}).join("");
+    return parseTextNutrition(output);
+  }
+  throw last||new Error("Gemini 분석 모델을 사용할 수 없어요.");
 }
 async function callOpenAI(key,dataUrl){
   var j=await photoFetchJson("https://api.openai.com/v1/chat/completions",{"Content-Type":"application/json","Authorization":"Bearer "+key},{model:"gpt-4o-mini",max_tokens:1000,response_format:{type:"json_object"},messages:[{role:"user",content:[{type:"text",text:PHOTO_PROMPT},{type:"image_url",image_url:{url:dataUrl}}]}]},key);
