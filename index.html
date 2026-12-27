@@ -483,7 +483,7 @@ document.getElementById("next").onclick=function(){var d=parseD(view);d.setDate(
 document.querySelectorAll(".cchip").forEach(function(c){c.onclick=function(){conds[c.dataset.cond]=!conds[c.dataset.cond];c.dataset.on=conds[c.dataset.cond]?"1":"0";render();};});
 
 var sb=document.getElementById("sheetBg");
-function openSheet(){sb.classList.add("open");document.getElementById("search").value="";document.getElementById("photoResult").innerHTML="";buildQuick();qlist("");}
+function openSheet(){photoRunId++;sb.classList.add("open");document.getElementById("search").value="";document.getElementById("photoResult").innerHTML="";buildQuick();qlist("");}
 document.getElementById("openSheet").onclick=openSheet;
 sb.onclick=function(e){if(e.target===sb)sb.classList.remove("open");};
 function chipHTML(i){var f=DB[i];return '<div class="qchip" data-i="'+i+'"><div class="qc-n">'+f[0]+' '+f[1]+'</div><div class="qc-k"><b>＋</b> 단백 '+f[5]+' · '+f[3]+'kcal</div></div>';}
@@ -508,7 +508,6 @@ function qlist(q){
 document.getElementById("mPhoto").onclick=function(){document.getElementById("photoInput").click();};
 document.getElementById("mBarcode").onclick=function(){showCapture("barcode");};
 document.getElementById("mManual").onclick=function(){document.getElementById("search").focus();};
-document.getElementById("photoInput").onchange=function(e){var file=e.target.files&&e.target.files[0];if(!file)return;showCapture("photo",URL.createObjectURL(file));e.target.value="";};
 function showCapture(kind,url){
   var img=url?'<img src="'+url+'" alt="음식">':'';
   var title=kind==="photo"?"📸 사진 받았어요":"🏷 바코드 스캔";
@@ -559,29 +558,128 @@ function addCustom(o){if(!store.days[view])store.days[view]=[];
   save();render();}
 
 // ---- 사진 → AI ----
+var photoRunId=0;
 document.getElementById("mPhoto").onclick=function(){document.getElementById("photoInput").click();};
 document.getElementById("mManual").onclick=function(){document.getElementById("search").focus();};
-document.getElementById("photoInput").onchange=function(e){
+
+// 사진은 브라우저에서 크기를 줄여 JPEG로 변환한 뒤 선택한 AI에만 전송한다.
+function photoMime(file){
+  var type=(file.type||"").toLowerCase();
+  if(/^image\/(jpeg|png|webp|gif|heic|heif|avif)$/.test(type))return type;
+  var extensions={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",heic:"image/heic",heif:"image/heif",avif:"image/avif"};
+  return extensions[(file.name||"").split(".").pop().toLowerCase()]||"";
+}
+function readPhotoFile(file,mime){
+  return new Promise(function(resolve,reject){
+    var reader=new FileReader();
+    var timer=setTimeout(function(){reader.abort();reject(new Error("사진을 읽는 시간이 초과됐어요. 다시 선택해주세요."));},15000);
+    reader.onload=function(){clearTimeout(timer);var raw=String(reader.result||"").split(",")[1];if(!raw)return reject(new Error("사진 데이터가 비어 있어요."));resolve({dataUrl:"data:"+mime+";base64,"+raw,mime:mime});};
+    reader.onerror=reader.onabort=function(){clearTimeout(timer);reject(new Error("사진 파일을 읽지 못했어요. 다시 촬영해주세요."));};
+    reader.readAsDataURL(file);
+  });
+}
+async function preparePhoto(file,provider){
+  if(!file||!file.size)throw new Error("사진 파일이 비어 있어요.");
+  var mime=photoMime(file);
+  if(!mime)throw new Error("지원하지 않는 사진 형식이에요. JPG 또는 PNG로 촬영해주세요.");
+  var url=URL.createObjectURL(file);
+  try{
+    var img=await new Promise(function(resolve,reject){
+      var im=new Image();
+      var timer=setTimeout(function(){im.src="";reject(new Error("사진을 여는 시간이 초과됐어요."));},15000);
+      im.onload=function(){clearTimeout(timer);resolve(im);};
+      im.onerror=function(){clearTimeout(timer);reject(new Error("사진을 열 수 없어요."));};
+      im.src=url;
+    });
+    var w=img.naturalWidth,h=img.naturalHeight;
+    if(!w||!h)throw new Error("사진 크기가 올바르지 않아요.");
+    var ratio=Math.min(1,1600/Math.max(w,h));
+    var canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(w*ratio));canvas.height=Math.max(1,Math.round(h*ratio));
+    var ctx=canvas.getContext("2d");
+    if(!ctx)throw new Error("사진 변환을 지원하지 않는 브라우저예요.");
+    ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    var dataUrl=canvas.toDataURL("image/jpeg",0.82);
+    if(dataUrl.length>1800000)dataUrl=canvas.toDataURL("image/jpeg",0.62);
+    if(!/^data:image\/jpeg;base64,/.test(dataUrl)||!dataUrl.split(",")[1]||dataUrl.length>4000000)throw new Error("사진 압축에 실패했어요.");
+    return {dataUrl:dataUrl,mime:"image/jpeg"};
+  }catch(e){
+    // HEIC/HEIF는 브라우저에서 디코딩할 수 없는 경우에도 Gemini가 직접 받을 수 있다.
+    var allowed=provider==="gemini"?/^image\/(jpeg|png|webp|heic|heif)$/:/^image\/(jpeg|png|webp|gif)$/;
+    if(allowed.test(mime)&&file.size<=6*1024*1024)return await readPhotoFile(file,mime);
+    throw new Error("이 사진을 변환할 수 없어요. 휴대폰 카메라의 고효율(HEIF) 사진을 끄고 JPG로 촬영하거나 작은 사진을 선택해주세요.");
+  }finally{URL.revokeObjectURL(url);}
+}
+function photoEscape(value){return String(value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function photoError(status,detail,key){
+  var hint=status===401||status===403?"API 키, 제공사 또는 모델 접근 권한을 확인해주세요.":status===429?"AI 호출 한도 또는 결제 계정 제한에 도달했어요. 잠시 후 다시 시도해주세요.":status===404?"현재 모델을 사용할 수 없어요.":status===413?"사진 용량이 너무 커요.":status>=500?"AI 서버가 일시적으로 응답하지 않아요.":status===400?"사진이나 API 요청 형식, 키 설정을 확인해주세요.":"AI 서버가 요청을 처리하지 못했어요.";
+  var safe=String(detail||"").split(key||"\u0000").join("[키 숨김]").replace(/(?:AIza[\w-]{25,}|sk-[\w-]{10,})/g,"[키 숨김]").slice(0,200);
+  var err=new Error(hint+" (HTTP "+status+")"+(safe?" · "+safe:""));
+  err.status=status;err.detail=safe;return err;
+}
+async function photoFetchJson(url,headers,body,key){
+  var controller=new AbortController();
+  var timer=setTimeout(function(){controller.abort();},45000);
+  try{
+    var r=await fetch(url,{method:"POST",headers:headers,body:JSON.stringify(body),signal:controller.signal});
+    var j;
+    try{j=await r.json();}catch(e){
+      if(controller.signal.aborted)throw e;
+      if(!r.ok)throw photoError(r.status,"",key);
+      throw new Error("AI 서버의 응답이 JSON 형식이 아니에요.");
+    }
+    if(!r.ok||j.error)throw photoError(r.ok?(j.error.code||400):r.status,j.error&&j.error.message,key);
+    return j;
+  }catch(e){
+    if(controller.signal.aborted)throw new Error("AI 분석 시간이 초과됐어요. 네트워크 상태를 확인하고 다시 시도해주세요.");
+    if(e instanceof TypeError)throw new Error("AI 서버에 연결하지 못했어요. 인터넷 또는 제공사 연결 상태를 확인해주세요.");
+    throw e;
+  }finally{clearTimeout(timer);}
+}
+var PHOTO_PROMPT='사진에 실제로 보이는 음식과 양을 기준으로 전체 섭취량을 추정한다. 여러 음식이면 합산하되 음식명에 함께 표시한다. 음식이 없거나 판별 불가하면 {"hasFood":false}를 반환한다. 음식이면 다음 필드를 빠짐없이 포함한 단일 JSON 객체만 반환한다: {"hasFood":true,"name":"한국어 음식명","serving":"추정 섭취량(그램 또는 인분)","kcal":0,"carb":0,"protein":0,"fat":0,"satfat":0,"transfat":0,"chol":0,"sugar":0,"fiber":0,"sodium":0,"purine":0}. 숫자는 단위 없이 실제 추정값으로 채우고, kcal은 kcal, 탄단지·지방·당·섬유는 g, 콜레스테롤·나트륨·퓨린은 mg이다. 뼈와 접시는 제외한다.';
+function photoParseResult(raw){
+  if(typeof raw!=="string"||!raw.trim())throw new Error("AI가 분석 결과를 반환하지 않았어요.");
+  var obj;
+  try{obj=parseJSON(raw.trim());}catch(e){throw new Error("AI 응답을 읽을 수 없어요. 사진을 다시 분석해주세요.");}
+  if(!obj||Array.isArray(obj)||typeof obj!=="object")throw new Error("AI 응답 형식이 올바르지 않아요.");
+  if(obj.hasFood===false)throw new Error("사진에서 음식을 확인하지 못했어요. 음식이 잘 보이게 다시 촬영해주세요.");
+  if(typeof obj.name!=="string"||!obj.name.trim())throw new Error("AI 응답에 음식명이 없어요.");
+  var required=["kcal","carb","protein","fat"];
+  required.forEach(function(k){
+    var v=obj[k];
+    if(v===null||v===undefined||typeof v==="boolean"||String(v).trim()===""||!Number.isFinite(Number(v))||Number(v)<0)throw new Error("AI가 칼로리 또는 탄단지를 제대로 계산하지 못했어요. 다시 분석해주세요.");
+    obj[k]=Number(v);
+  });
+  ["satfat","transfat","chol","sugar","fiber","sodium","purine"].forEach(function(k){
+    var v=Number(obj[k]);obj[k]=Number.isFinite(v)&&v>=0?v:0;
+  });
+  // AI 문구는 기존 HTML 기반 기록 화면에서도 실행 가능한 태그가 되지 않도록 한다.
+  obj.name=obj.name.replace(/[<>&]/g,"").trim().slice(0,140)||"음식";
+  obj.serving=String(obj.serving||"추정 1인분").replace(/[<>&]/g,"").trim().slice(0,140);
+  return obj;
+}
+document.getElementById("photoInput").onchange=async function(e){
   var file=e.target.files&&e.target.files[0];if(!file)return;e.target.value="";
-  var cfg=aiCfg();
-  if(!cfg.key){
-    var url=URL.createObjectURL(file);
-    document.getElementById("photoResult").innerHTML='<div class="photobox"><img src="'+url+'" alt="음식"><div class="pt">📸 사진 받았어요</div>'+
-      '<p>AI 자동인식을 쓰려면 <b>⚙️ 설정에서 API 키</b>를 넣어주세요. 키 없이 쓰려면 이 사진을 <b>채팅으로 보내주면</b> 제가 분석해 드려요.</p></div>';
-    document.querySelector(".sheet").scrollTop=0;return;
+  var run=++photoRunId,cfg=aiCfg();
+  cfg.provider=cfg.provider||"gemini";cfg.key=(cfg.key||"").trim();
+  if(!cfg.key){errCard("사진 자동인식을 쓰려면 <b>⚙️ 설정에서 선택한 AI의 API 키</b>를 저장해주세요.");return;}
+  loadingCard("촬영한 사진 준비 중");
+  try{
+    var prepared=await preparePhoto(file,cfg.provider);
+    if(run!==photoRunId||!sb.classList.contains("open"))return;
+    await analyzePhoto(cfg,prepared.dataUrl,prepared.mime,run);
+  }catch(err){
+    if(run===photoRunId&&sb.classList.contains("open"))errCard("사진 분석 실패: "+photoEscape(err&&err.message||err)+"<br>다시 촬영하거나 설정을 확인해주세요.");
   }
-  var reader=new FileReader();
-  reader.onload=function(){analyzePhoto(cfg,reader.result,file.type);};
-  reader.readAsDataURL(file);
 };
-function analyzePhoto(cfg,dataUrl,mime){
+async function analyzePhoto(cfg,dataUrl,mime,run){
   loadingCard("AI가 사진 분석 중");
   var b64=dataUrl.split(",")[1];
-  var p= cfg.provider==="anthropic" ? callAnthropic(cfg.key,b64,mime)
-       : cfg.provider==="gemini"    ? callGemini(cfg.key,b64,mime)
-       : callOpenAI(cfg.key,dataUrl);
-  p.then(function(obj){obj.emo="📷";showResultCard(obj,"AI 추정값 · 필요하면 라벨로 보정하세요");})
-   .catch(function(err){errCard("AI 호출 실패: "+(err&&err.message||err)+"<br>키/모델/네트워크를 확인하거나 채팅으로 사진을 보내주세요.");});
+  var obj=await (cfg.provider==="anthropic"?callAnthropic(cfg.key,b64,mime):cfg.provider==="openai"?callOpenAI(cfg.key,dataUrl):callGemini(cfg.key,b64,mime));
+  if(run!==photoRunId||!sb.classList.contains("open"))return;
+  obj.emo="📷";
+  showResultCard(obj,"AI 추정값 · 확인 후 기록에 추가하세요");
 }
 function parseJSON(t){try{return JSON.parse(t);}catch(e){var m=t&&t.match(/\{[\s\S]*\}/);if(m)return JSON.parse(m[0]);throw new Error("JSON 파싱 실패");}}
 
@@ -657,22 +755,37 @@ function geminiFetch(key,body,mi,errs){
 function callGeminiText(key,text){
   return geminiFetch(key,{contents:[{parts:[{text:TEXT_PROMPT+"\n\n입력: "+text}]}],generationConfig:{response_mime_type:"application/json"}});
 }
-function callOpenAI(key,dataUrl){
-  return fetch("https://api.openai.com/v1/chat/completions",{method:"POST",
-    headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
-    body:JSON.stringify({model:"gpt-4o-mini",max_tokens:400,response_format:{type:"json_object"},
-      messages:[{role:"user",content:[{type:"text",text:AI_PROMPT},{type:"image_url",image_url:{url:dataUrl}}]}]})})
-    .then(function(r){return r.json();}).then(function(j){if(j.error)throw new Error(j.error.message);return parseJSON(j.choices[0].message.content);});
+async function callOpenAI(key,dataUrl){
+  var j=await photoFetchJson("https://api.openai.com/v1/chat/completions",{"Content-Type":"application/json","Authorization":"Bearer "+key},{model:"gpt-4o-mini",max_tokens:1000,response_format:{type:"json_object"},messages:[{role:"user",content:[{type:"text",text:PHOTO_PROMPT},{type:"image_url",image_url:{url:dataUrl}}]}]},key);
+  var c=j.choices&&j.choices[0];
+  if(!c||!c.message||c.message.refusal||c.finish_reason==="length")throw new Error("OpenAI의 사진 분석 응답이 비어 있거나 중단됐어요.");
+  return photoParseResult(c.message.content);
 }
-function callGemini(key,b64,mime){
-  return geminiFetch(key,{contents:[{parts:[{text:AI_PROMPT},{inline_data:{mime_type:mime,data:b64}}]}],generationConfig:{response_mime_type:"application/json"}});
+async function callGemini(key,b64,mime){
+  // 사진 분석만 현재 지원 모델로 전환한다. 모델 오류·제한 시 기존 Flash 대안을 사용한다.
+  var models=["gemini-3.5-flash-lite","gemini-flash-latest","gemini-2.5-flash-lite"];
+  var last;
+  for(var i=0;i<models.length;i++){
+    var j;
+    try{
+      j=await photoFetchJson("https://generativelanguage.googleapis.com/v1beta/models/"+models[i]+":generateContent",{"Content-Type":"application/json","x-goog-api-key":key},{contents:[{role:"user",parts:[{text:PHOTO_PROMPT},{inlineData:{mimeType:mime,data:b64}}]}],generationConfig:{responseMimeType:"application/json",maxOutputTokens:4096}},key);
+    }catch(e){
+      last=e;
+      var modelUnavailable=(e.status===400||e.status===403)&&/model|모델/i.test(e.detail||"")&&/not found|not supported|not available|permission|access|unsupported|deprecated/i.test(e.detail||"");
+      if(i+1<models.length&&(e.status===404||e.status===429||e.status===503||modelUnavailable))continue;
+      throw e;
+    }
+    var c=j.candidates&&j.candidates[0];
+    if(!c||!c.content||!Array.isArray(c.content.parts)||c.finishReason==="MAX_TOKENS"||c.finishReason==="SAFETY")throw new Error("Gemini가 사진 분석 응답을 완료하지 못했어요."+(j.promptFeedback&&j.promptFeedback.blockReason?" ("+j.promptFeedback.blockReason+")":""));
+    var output=c.content.parts.filter(function(p){return !p.thought&&typeof p.text==="string";}).map(function(p){return p.text;}).join("");
+    return photoParseResult(output);
+  }
+  throw last||new Error("Gemini 사진 분석 모델을 사용할 수 없어요.");
 }
-function callAnthropic(key,b64,mime){
-  return fetch("https://api.anthropic.com/v1/messages",{method:"POST",
-    headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
-    body:JSON.stringify({model:"claude-3-5-sonnet-20241022",max_tokens:400,
-      messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:mime,data:b64}},{type:"text",text:AI_PROMPT}]}]})})
-    .then(function(r){return r.json();}).then(function(j){if(j.error)throw new Error(j.error.message);return parseJSON(j.content[0].text);});
+async function callAnthropic(key,b64,mime){
+  var j=await photoFetchJson("https://api.anthropic.com/v1/messages",{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},{model:"claude-haiku-5-5",max_tokens:1000,messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:mime,data:b64}},{type:"text",text:PHOTO_PROMPT}]}]},key);
+  if(!Array.isArray(j.content)||j.stop_reason==="max_tokens"||j.stop_reason==="refusal")throw new Error("Claude가 사진 분석 응답을 완료하지 못했어요.");
+  return photoParseResult(j.content.filter(function(p){return p.type==="text";}).map(function(p){return p.text;}).join(""));
 }
 
 // ---- 바코드 → Open Food Facts ----
