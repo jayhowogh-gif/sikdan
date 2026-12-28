@@ -90,7 +90,7 @@ function renderWorkout(){
  el('fitKcal').textContent=record&&record.kcal!==null?Math.round(record.kcal).toLocaleString('ko-KR'):'—';
  el('fitMinutes').textContent=record?round(record.minutes).toLocaleString('ko-KR'):'—';
  el('fitDistance').textContent=record?round(record.distance).toLocaleString('ko-KR'):'—';
- const source=record?({garmin:'Garmin',csv:'CSV',manual:'수동 운동'})[record.source]:'';
+ const source=record?({garmin:'Garmin 우선 통합',csv:'CSV 우선 통합',manual:'수동 운동'})[record.source]:'';
  el('fitNote').textContent=record?source+' 기록 '+record.activities+'건 · '+(record.kcalKnown<record.activities?'소모량 일부 또는 미기록 · ':'소모량은 추정값 · ')+'중복 합산 제외. 섭취 목표는 자동 변경하지 않아요.':summary?'이 날짜의 연동된 운동 기록이 없어요. 새 운동은 운동 앱에서 동기화하세요.':'가민과 운동 앱의 기록을 날짜별로 표시합니다. 섭취 목표에서 운동 칼로리를 자동 차감하지 않아요.';
 }
 function accept(data){summary=data;try{localStorage.setItem(CACHE,JSON.stringify(data))}catch{}renderWorkout()}
