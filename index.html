@@ -191,6 +191,30 @@
     </div>
   </div>
 
+  <div class="card" id="fitnessCard">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <div><div class="sec-t" style="margin-bottom:3px">🏃 운동 연동</div><div id="fitStatus" style="font-size:12px;color:var(--muted)" role="status">연결 전</div></div>
+      <button id="fitConnect" type="button" style="border:0;border-radius:10px;background:var(--blue);color:#fff;padding:11px 13px;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap">운동 앱 연동</button>
+    </div>
+    <div class="fit-stats" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:12px">
+      <div style="background:var(--page);border-radius:10px;padding:11px 8px"><div style="color:var(--muted);font-size:12px">운동 소모 추정</div><b id="fitKcal" style="font-size:18px">—</b><small> kcal</small></div>
+      <div style="background:var(--page);border-radius:10px;padding:11px 8px"><div style="color:var(--muted);font-size:12px">운동 시간</div><b id="fitMinutes" style="font-size:18px">—</b><small> 분</small></div>
+      <div style="background:var(--page);border-radius:10px;padding:11px 8px"><div style="color:var(--muted);font-size:12px">러닝 거리</div><b id="fitDistance" style="font-size:18px">—</b><small> km</small></div>
+    </div>
+    <p id="fitNote" style="font-size:12px;color:var(--muted);margin-top:9px;line-height:1.5">가민과 운동 앱의 기록을 날짜별로 표시합니다. 섭취 목표에서 운동 칼로리를 자동 차감하지 않아요.</p>
+    <details style="font-size:12px;color:var(--ink2);margin-top:10px">
+      <summary style="cursor:pointer;font-weight:700">연동 도움말 · 파일 교환</summary>
+      <p style="margin:8px 0;line-height:1.5">같은 브라우저에서 두 앱을 열어 두면 요약이 갱신됩니다. 앱이 닫혀 있으면 마지막 동기화 값만 표시됩니다. 음식명·사진·API 키는 보내지 않습니다. 새 창 연결이 안 되면 요약 파일을 교환하세요.</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button id="fitExport" type="button" style="border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink);padding:8px;font-weight:700">식단 요약 파일</button>
+        <button id="fitImport" type="button" style="border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink);padding:8px;font-weight:700">운동 요약 불러오기</button>
+        <button id="fitDisconnect" type="button" style="border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink);padding:8px;font-weight:700">연결 중지</button>
+        <button id="fitClear" type="button" style="border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink);padding:8px;font-weight:700">운동 요약 삭제</button>
+      </div>
+      <input id="fitFile" type="file" accept=".json,application/json" hidden>
+    </details>
+  </div>
+
   <div class="card">
     <div class="sec-t" id="trendTitle">📈 최근 2주 추세</div>
     <div id="trend"></div>
@@ -323,7 +347,7 @@ function parseD(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
 
 // ---------- 저장/불러오기 (기기에 저장) ----------
 var SKEY="sikdan_v1";
-function save(){try{localStorage.setItem(SKEY,JSON.stringify(store));toast();}catch(e){}}
+function save(){try{localStorage.setItem(SKEY,JSON.stringify(store));toast();if(window.sikdanFitLink)window.sikdanFitLink.push(true);}catch(e){}}
 function load(){
   try{var s=JSON.parse(localStorage.getItem(SKEY));if(s&&s.days)return s;}catch(e){}
   var seed={seq:100,favs:[14,3,4,5,7,6],days:{}};
@@ -454,7 +478,7 @@ function render(){
     ["transfat","트랜스지방","g","limit",conds.lipid],["purine","퓨린","mg","limit",conds.gout]];
   document.getElementById("health").innerHTML=hi.filter(function(h){return h[4];}).map(function(h){
     return nutRow(h[1],t[h[0]],TARGETS[h[0]],h[2],h[3],"var(--muted)",true);}).join("");
-  renderLog(t);renderSupps();renderMicros();renderTrend();
+  renderLog(t);renderSupps();renderMicros();renderTrend();if(window.renderSikdanWorkout)window.renderSikdanWorkout();
 }
 function renderMicros(){
   var taken=store.suppTaken[view]||{};
@@ -1239,5 +1263,6 @@ document.getElementById("setSave").onclick=function(){
 document.getElementById("setClear").onclick=function(){document.getElementById("setKey").value="";setAiCfg({});toast();};
 </script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="./fitness-link-v1.js"></script>
 </body>
 </html>
