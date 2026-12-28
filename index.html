@@ -139,6 +139,30 @@
     font-size:12px;font-weight:700;padding:8px 16px;border-radius:999px;opacity:0;transition:.3s;z-index:50;pointer-events:none;}
   .saved.show{opacity:.95;}
   .hidden{display:none;}
+
+  .portion-box {padding:13px}
+  .portion-box .portion-hint{margin:4px 0 12px;color:var(--muted)}
+  .portion-item{border:1px solid var(--border);padding:12px;border-radius:12px;margin:10px 0}
+  .portion-title{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px;font-size:14px}
+  .portion-serving{font-size:12px;color:var(--muted);font-weight:600;overflow-wrap:anywhere}
+  .portion-quick{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}
+  .portion-btn{font:inherit;font-size:12px;border:1px solid var(--border);border-radius:9px;padding:8px 9px;background:var(--surface);color:var(--ink);font-weight:750;cursor:pointer}
+  .portion-btn[aria-pressed="true"]{background:var(--blue);color:white;border-color:var(--blue)}
+  .portion-btn:disabled{opacity:.5;cursor:default}
+  .portion-primary{background:var(--blue);color:white;border-color:var(--blue);font-size:14px;padding:12px;flex:1}
+  .portion-pct{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);gap:6px}
+  .portion-percent{width:88px;padding:7px 8px;border:1px solid var(--border);border-radius:8px;color:var(--ink);background:var(--surface);font:inherit;text-align:right}
+  .portion-nutrients{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:12px;margin:10px 0}
+  .portion-nut{display:flex;justify-content:space-between;gap:5px}
+  .portion-nut>span{color:var(--muted)}
+  .portion-change-label{display:block;font-size:12px;color:var(--muted);font-weight:650}
+  .portion-change-label .search{margin:5px 0 6px;font-size:13px}
+  .portion-adjust-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .portion-status{font-size:11px;color:var(--muted);flex:1}
+  .portion-status[data-error="1"]{color:var(--crit)}
+  .portion-excluded{opacity:.65}
+  .portion-total{font-size:13px;font-weight:800;text-align:center;margin:13px 0;overflow-wrap:anywhere}
+  .portion-actions{display:flex;gap:8px;align-items:stretch}
 </style>
 </head>
 <body>
@@ -222,12 +246,12 @@
       <div class="method" id="mManual"><span class="mi">🔍</span><div class="mt">직접</div><div class="md">검색·선택</div></div>
     </div>
     <div style="margin-bottom:14px">
-      <div class="quick-t" style="margin-bottom:6px">✍️ 텍스트로 입력 <span style="font-weight:500;color:var(--muted)">· 그냥 적으면 AI가 분석해 추가</span></div>
+      <div class="quick-t" style="margin-bottom:6px">✍️ 텍스트로 입력 <span style="font-weight:500;color:var(--muted)">· 분석하고 실제 먹은 양 확인</span></div>
       <textarea id="foodText" placeholder="예) 만두국 한 그릇, 계란 2개, 아메리카노" style="width:100%;min-height:56px;border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:11px;padding:11px 13px;font-size:14px;font-family:inherit;resize:vertical"></textarea>
-      <button id="analyzeText" style="width:100%;margin-top:8px;border:0;border-radius:11px;background:var(--blue);color:#fff;font-weight:800;padding:12px;font-size:14px;cursor:pointer">✨ AI 분석해서 추가</button>
+      <button id="analyzeText" style="width:100%;margin-top:8px;border:0;border-radius:11px;background:var(--blue);color:#fff;font-weight:800;padding:12px;font-size:14px;cursor:pointer">✨ AI 분석</button>
     </div>
     <div id="photoResult"></div>
-    <div class="quick-sec"><div class="quick-t">⭐ 자주 먹는 것 <span style="font-weight:500;color:var(--muted)">· 톡 누르면 추가</span></div><div class="qwrap" id="favWrap"></div></div>
+    <div class="quick-sec"><div class="quick-t">⭐ 자주 먹는 것 <span style="font-weight:500;color:var(--muted)">· 톡 누르면 섭취량 확인</span></div><div class="qwrap" id="favWrap"></div></div>
     <div class="quick-sec" id="recentSec"><div class="quick-t">🕐 최근</div><div class="qwrap" id="recentWrap"></div></div>
     <input class="search" id="search" placeholder="🔍 검색 (별을 눌러 즐겨찾기)">
     <div id="qlist"></div>
@@ -506,7 +530,7 @@ function buildQuick(){
   document.getElementById("favWrap").innerHTML=store.favs.map(function(i){return chipHTML(i);}).join("");
   var rs=document.getElementById("recentSec");
   if(recent.length){rs.style.display="";document.getElementById("recentWrap").innerHTML=recent.map(function(i){return chipHTML(i);}).join("");}else rs.style.display="none";
-  document.querySelectorAll(".qchip").forEach(function(c){c.onclick=function(){addFood(+c.dataset.i);sb.classList.remove("open");};});
+  document.querySelectorAll(".qchip").forEach(function(c){c.onclick=function(){previewDBFood(+c.dataset.i);};});
 }
 document.getElementById("search").oninput=function(){qlist(this.value.trim());};
 function qlist(q){
@@ -516,7 +540,7 @@ function qlist(q){
       '<span class="qn">'+f[1]+' <span style="color:var(--muted);font-weight:400;">'+f[2]+'</span></span>'+
       '<span class="qk">단백 '+f[5]+' · '+f[3]+'kcal</span><span class="add">＋</span></div>';}).join("")||
     '<div style="color:var(--muted);font-size:13px;padding:12px;">결과 없음</div>';
-  document.querySelectorAll(".qitem").forEach(function(it){it.onclick=function(e){if(e.target.dataset.star!==undefined)return;addFood(+it.dataset.i);sb.classList.remove("open");};});
+  document.querySelectorAll(".qitem").forEach(function(it){it.onclick=function(e){if(e.target.dataset.star!==undefined)return;previewDBFood(+it.dataset.i);};});
   document.querySelectorAll(".star").forEach(function(s){s.onclick=function(e){e.stopPropagation();var i=+s.dataset.star,k=store.favs.indexOf(i);if(k>=0)store.favs.splice(k,1);else store.favs.unshift(i);save();buildQuick();qlist(document.getElementById("search").value.trim());};});
 }
 
@@ -550,18 +574,162 @@ function setAiCfg(c){try{localStorage.setItem(VKEY,JSON.stringify(c));}catch(e){
 var AI_PROMPT="이 음식 사진을 보고 한국인 1인분 기준 영양성분을 추정해라. 반드시 JSON만 출력(설명 금지). 형식: "+
  '{"name":"음식명(한국어)","serving":"양","kcal":정수,"carb":g,"protein":g,"fat":g,"satfat":g,"transfat":g,"chol":mg,"sugar":g,"fiber":g,"sodium":mg,"purine":mg}';
 
-// ---- 결과 카드(사진AI/바코드 공용): 확인 후 추가 ----
-function showResultCard(obj,note){
-  var pr=document.getElementById("photoResult");
-  var rows=[["칼로리",obj.kcal+"kcal"],["탄수",fmt(obj.carb)+"g"],["단백",fmt(obj.protein)+"g"],["지방",fmt(obj.fat)+"g"],
-    ["당류",fmt(obj.sugar)+"g"],["나트륨",fmt(obj.sodium)+"mg"]];
-  pr.innerHTML='<div class="photobox"><div class="pt">✅ '+(obj.name||"인식된 음식")+' <span style="color:var(--muted);font-weight:500">· '+(obj.serving||"")+'</span></div>'+
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:12.5px;margin:8px 0">'+
-    rows.map(function(r){return '<div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">'+r[0]+'</span><b>'+r[1]+'</b></div>';}).join("")+'</div>'+
-    (note?'<p style="color:var(--muted)">'+note+'</p>':'')+
-    '<button id="confirmAdd" style="width:100%;margin-top:8px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:800;padding:11px;font-size:14px;cursor:pointer">＋ 오늘 기록에 추가</button></div>';
-  document.getElementById("confirmAdd").onclick=function(){addCustom(obj);sb.classList.remove("open");};
-  document.querySelector(".sheet").scrollTop=0;
+// ---- 실제 섭취량 확인: 사진·텍스트·직접 선택 공용 ----
+var portionEditSeq=0;
+var PORTION_FIELDS=["kcal"].concat(KEYS);
+var PORTION_QUICK=[[100,"전부"],[75,"3/4"],[50,"절반"],[25,"1/4"],[0,"안 먹음"]];
+function portionNumber(v){if(v===null||v===undefined||typeof v==="boolean"||typeof v==="object"||String(v).trim()==="")return null;var n=Number(v);return Number.isFinite(n)&&n>=0?n:null;}
+function portionPct(v){var n=portionNumber(v);return n!==null&&n<=1000?n:null;}
+function portionAmountFmt(n){return Number(n).toLocaleString("ko-KR",{maximumFractionDigits:3});}
+function portionMeasure(serving){
+  var m=String(serving||"").split(" · 수정:")[0].trim().match(/^(\d+(?:\.\d+)?)\s*(g|kg|ml|L|ℓ|개|인분|회|스쿱|알|공기|그릇|장|조각|컵|병|봉지|팩)$/i);
+  return m&&Number(m[1])>0?{value:Number(m[1]),unit:m[2]}:null;
+}
+function portionFormatServing(serving,percent){
+  var label=String(serving||"기준량").trim();
+  if(percent===100)return label;
+  var m=portionMeasure(label);
+  if(m){var note=label.indexOf(" · 수정:");return portionAmountFmt(m.value*percent/100)+m.unit+" ("+portionAmountFmt(percent)+"%)"+(note>=0?label.slice(note):"");}
+  return label+" ("+portionAmountFmt(percent)+"% 섭취)";
+}
+function portionScale(obj,percent){
+  var n=portionPct(percent);if(n===null)throw new Error("먹은 비율을 올바르게 입력해주세요.");
+  var out={emo:obj.emo||"🍽",name:obj.name||"음식",serving:portionFormatServing(obj.serving,n)};
+  PORTION_FIELDS.forEach(function(k){var v=portionNumber(obj[k]);out[k]=v===null?null:v*n/100;});
+  out.kcal=Math.round(out.kcal);
+  return out;
+}
+function portionCleanText(v,max){return String(v||"").replace(/[<>&]/g,"").trim().slice(0,max||140);}
+function portionSourceData(obj){
+  var data={name:obj.name,serving:obj.serving};
+  PORTION_FIELDS.forEach(function(k){data[k]=portionNumber(obj[k]);});
+  return data;
+}
+function portionCorrectionPrompt(obj,percent,change){
+  return "\n\n기존 분석값(사용자가 확인한 기준량): "+JSON.stringify(portionSourceData(obj))+
+    "\n사용자가 선택한 먹은 비율: "+percent+"%. 수정 메모: "+change+
+    "\n위 수정 메모를 우선해서 실제 먹은 구성과 영양성분을 재계산해라. 제외한 재료는 포함하지 말고, 특정 재료만 먹었다면 그것만 합산하라. "+
+    "메모에 실제 섭취량이 명시됐다면 그 양을 우선 사용하고 비율을 중복 적용하지 마라. "+
+    "메모에 별도 섭취량이 없다면 선택한 비율을 변경된 음식 구성에 한 번만 적용하라. 기존 영양성분을 참고하되 모르는 부분은 추정이며 표준값을 무조건 정확한 값처럼 단정하지 마라. "+
+    "원래 선택하지 않은 다른 음식이나 이전에 제외한 재료를 다시 추가하지 마라. 수정 후 실제 먹은 분량을 반환하고 이름과 양에 반영해라.";
+}
+function portionCombine(items){
+  if(!Array.isArray(items)||!items.length)throw new Error("수정된 음식이 인식되지 않았어요.");
+  if(items.length===1)return items[0];
+  var out={name:items.map(function(o){return o.name;}).join(" + "),serving:items.map(function(o){return o.serving;}).join(" + ")};
+  PORTION_FIELDS.forEach(function(k){
+    var vs=items.map(function(o){return portionNumber(o[k]);});
+    out[k]=vs.some(function(v){return v===null;})?null:vs.reduce(function(a,v){return a+v;},0);
+  });
+  out.name=portionCleanText(out.name,140);out.serving=portionCleanText(out.serving,140);
+  return out;
+}
+async function portionTextCorrection(cfg,base,percent,change){
+  var res=await callTextAI(cfg,"다음 한 음식의 실제 섭취분만 수정한다. 다른 음식이나 기본 제공량을 추가하지 않는다."+portionCorrectionPrompt(base,percent,change));
+  return portionCombine(res.items);
+}
+function portionButton(text,primary,extra){
+  return '<button type="button" '+(extra||"")+' class="portion-btn'+(primary?' portion-primary':'')+'">'+text+'</button>';
+}
+function portionRows(o){
+  return [["칼로리","kcal","kcal"],["탄수화물","carb","g"],["단백질","protein","g"],["지방","fat","g"],["당류","sugar","g"],["나트륨","sodium","mg"]].map(function(r){
+    return '<div class="portion-nut"><span>'+r[0]+'</span><b>'+(o[r[1]]===null?"미등록":fmt(o[r[1]])+r[2])+'</b></div>';
+  }).join("");
+}
+function showPortionEditor(items,options){
+  options=options||{};
+  var targetDate=options.targetDate||view,run=++portionEditSeq,pr=document.getElementById("photoResult"),states=items.map(function(o){return {base:Object.assign({},o),percent:100,change:"",busy:false,corrected:false,error:""};});
+  pr.innerHTML='<div class="photobox portion-box" id="portionEditor"><div class="pt">🍽 실제 먹은 양 확인</div>'+
+    '<p class="portion-hint">'+photoEscape(options.note||"분량을 확인하고 필요한 경우 재료나 소스를 수정하세요.")+'</p>'+
+    '<div id="portionItems">'+states.map(function(st,i){
+      return '<div class="portion-item" data-portion-index="'+i+'"><div class="portion-title"><b class="portion-name"></b><span class="portion-serving"></span></div>'+
+        '<div class="portion-quick">'+PORTION_QUICK.map(function(p){return portionButton(p[1],false,'data-percent="'+p[0]+'" aria-pressed="false"');}).join("")+'</div>'+
+        '<label class="portion-pct">먹은 비율(%) <input type="number" inputmode="decimal" min="0" max="1000" step="any" class="portion-percent" value="100"></label>'+
+        '<label class="portion-pct portion-amount-label" style="display:none;margin-top:5px"><span class="portion-amount-unit"></span><input type="number" inputmode="decimal" min="0" step="any" class="portion-percent portion-actual"></label>'+
+        '<div class="portion-nutrients"></div>'+
+        '<label class="portion-change-label">재료·먹은 양 수정<input type="text" maxlength="240" class="portion-change search" placeholder="예: 연어만, 케첩 제외, 밥 100g"></label>'+
+        '<div class="portion-adjust-row">'+portionButton("AI 재분석",false,'data-correct="1"')+'<span class="portion-status" role="status"></span></div></div>';
+    }).join("")+'</div>'+
+    '<div class="portion-total" role="status" id="portionTotal"></div>'+
+    '<div class="portion-actions">'+(options.onBack?portionButton("뒤로",false,'id="portionBack"'):"")+portionButton("＋ 기록에 추가",true,'id="portionSave"')+'</div></div>';
+  var root=document.getElementById("portionEditor"),saveBtn=root.querySelector("#portionSave"),total=root.querySelector("#portionTotal"),cards=Array.from(root.querySelectorAll(".portion-item")),committing=false;
+  function active(){return run===portionEditSeq&&root.isConnected&&sb.classList.contains("open");}
+  function readState(i){var st=states[i],card=cards[i];st.percent=portionPct(card.querySelector(".portion-percent").value);st.change=card.querySelector(".portion-change").value.trim();}
+  function refresh(){
+    var count=0,kcal=0,carb=0,protein=0,fat=0,blocked=false;
+    states.forEach(function(st,i){
+      var card=cards[i],valid=st.percent!==null,excluded=valid&&st.percent===0;
+      var out=valid?portionScale(st.base,st.percent):null;
+      card.querySelector(".portion-name").textContent=(st.corrected?"✓ ":"")+st.base.name;
+      card.querySelector(".portion-serving").textContent=out?out.serving:"비율 확인";
+      card.querySelector(".portion-nutrients").innerHTML=out?portionRows(out):"올바른 비율을 입력해주세요.";
+      card.querySelector(".portion-status").textContent=st.busy?"재분석 중…":st.error||(!excluded&&st.change?"메모 반영 후 저장 가능":st.corrected?"수정된 섭취량 기준 · AI 추정값":"");
+      card.querySelector(".portion-status").setAttribute("data-error",st.error?"1":"0");
+      card.querySelector("[data-correct]").disabled=st.busy||excluded||!valid||!st.change;
+      card.querySelector(".portion-change").disabled=st.busy||excluded;
+      card.querySelector(".portion-percent").disabled=st.busy;card.querySelector(".portion-actual").disabled=st.busy;
+      card.querySelectorAll("[data-percent]").forEach(function(btn){btn.setAttribute("aria-pressed",String(valid&&Number(btn.dataset.percent)===st.percent));btn.disabled=st.busy;});
+      card.classList.toggle("portion-excluded",excluded);
+      if(!valid||st.busy||(!excluded&&st.change)){blocked=true;}
+      if(valid&&!excluded){count++;kcal+=out.kcal;carb+=out.carb||0;protein+=out.protein||0;fat+=out.fat||0;}
+    });
+    total.textContent=count?count+"개 · "+fmt(kcal)+" kcal · 탄 "+fmt(carb)+"g · 단 "+fmt(protein)+"g · 지 "+fmt(fat)+"g":"먹은 음식이 없어요.";
+    saveBtn.disabled=blocked||!count||committing;saveBtn.textContent=committing?"저장 중…":"＋ "+count+"개 기록에 추가";
+  }
+  cards.forEach(function(card,i){
+    var st=states[i],p=card.querySelector(".portion-percent"),change=card.querySelector(".portion-change"),actual=card.querySelector(".portion-actual"),actualLabel=card.querySelector(".portion-amount-label");
+    function syncActual(){var m=portionMeasure(st.base.serving);actualLabel.style.display=m?"flex":"none";if(m){card.querySelector(".portion-amount-unit").textContent="실제 먹은 양 ("+m.unit+")";actual.value=st.percent===null?"":String(Math.round(m.value*st.percent/100*100000)/100000);}}
+    actual.oninput=function(){var m=portionMeasure(st.base.serving),v=portionNumber(actual.value);p.value=m&&v!==null?String(Math.round(v/m.value*100*100000)/100000):"";readState(i);st.error="";refresh();};
+    syncActual();
+    card.querySelectorAll("[data-percent]").forEach(function(btn){btn.onclick=function(){p.value=btn.dataset.percent;readState(i);syncActual();st.error="";refresh();};});
+    p.oninput=function(){readState(i);syncActual();st.error="";refresh();};
+    change.oninput=function(){readState(i);st.error="";refresh();};
+    card.querySelector("[data-correct]").onclick=async function(){
+      readState(i);if(st.busy||!st.change||st.percent===null||st.percent===0)return;
+      var cfg=aiCfg();cfg.provider=cfg.provider||"gemini";cfg.key=(cfg.key||"").trim();
+      if(!cfg.key){st.error="AI 재분석에는 설정의 API 키가 필요해요.";refresh();return;}
+      var note=st.change,percent=st.percent,base=st.base;
+      st.busy=true;st.error="";refresh();
+      try{
+        var result=options.reanalyze?await options.reanalyze(cfg,base,percent,note,i):await portionTextCorrection(cfg,base,percent,note);
+        if(!active())return;
+        if(!result||["kcal","carb","protein","fat"].some(function(k){return portionNumber(result[k])===null;}))throw new Error("수정 결과를 확인하지 못했어요.");
+        result.emo=base.emo||"🍽";
+        // 실제 섭취량으로 재분석한 결과이므로 100%로 초기화한다. 메모는 기록에 보존한다.
+        var correctedServing=portionCleanText(result.serving,100),safeNote=portionCleanText(note,90);
+        result.serving=correctedServing+(safeNote?" · 수정: "+safeNote:"");
+        result.name=portionCleanText(result.name,140)||base.name;
+        st.base=result;st.percent=100;st.change="";st.corrected=true;
+        p.value="100";change.value="";syncActual();
+      }catch(e){if(active())st.error=String(e&&e.message||e);}
+      finally{st.busy=false;if(active())refresh();}
+    };
+  });
+  saveBtn.onclick=function(){
+    if(!active()||committing)return;
+    states.forEach(function(st,i){readState(i);});refresh();if(saveBtn.disabled)return;
+    if(view!==targetDate){total.textContent="기록 날짜가 바뀌었어요. 다시 분석해주세요.";return;}
+    var chosen=states.filter(function(st){return st.percent>0;}).map(function(st){return portionScale(st.base,st.percent);});
+    committing=true;refresh();
+    try{
+      if(options.onCommit)options.onCommit(chosen);else chosen.forEach(addCustom);
+      if(options.afterSave)options.afterSave();
+      sb.classList.remove("open");
+    }catch(e){committing=false;refresh();total.textContent="저장하지 못했어요. "+String(e&&e.message||e);}
+  };
+  var back=root.querySelector("#portionBack");if(back)back.onclick=function(){portionEditSeq++;options.onBack();};
+  refresh();document.querySelector(".sheet").scrollTop=0;
+}
+function previewDBFood(i){
+  if(!DB[i])return;
+  photoRunId++;
+  showPortionEditor([toObj(DB[i])],{note:"기본 음식 영양값 · 먹은 양을 확인하세요.",onCommit:function(items){
+    recent=[i].concat(recent.filter(function(x){return x!==i;})).slice(0,6);
+    items.forEach(addCustom);
+  }});
+}
+function showResultCard(obj,note,options){
+  options=Object.assign({note:note},options||{});showPortionEditor([obj],options);
 }
 function loadingCard(msg){document.getElementById("photoResult").innerHTML='<div class="photobox"><div class="pt">⏳ '+msg+'</div><p style="color:var(--muted)">잠시만요…</p></div>';document.querySelector(".sheet").scrollTop=0;}
 function errCard(msg){document.getElementById("photoResult").innerHTML='<div class="photobox"><div class="pt">⚠️ 안 됐어요</div><p>'+msg+'</p></div>';document.querySelector(".sheet").scrollTop=0;}
@@ -690,16 +858,17 @@ document.getElementById("photoInput").onchange=async function(e){
 };
 async function analyzePhoto(cfg,dataUrl,mime,run){
   loadingCard("AI가 사진 분석 중");
+  var pendingCard=document.getElementById("photoResult").firstElementChild;
   var b64=dataUrl.split(",")[1];
   var obj=await (cfg.provider==="anthropic"?callAnthropic(cfg.key,b64,mime):cfg.provider==="openai"?callOpenAI(cfg.key,dataUrl):callGemini(cfg.key,b64,mime));
-  if(run!==photoRunId||!sb.classList.contains("open"))return;
+  if(run!==photoRunId||!sb.classList.contains("open")||document.getElementById("photoResult").firstElementChild!==pendingCard)return;
   obj.emo="📷";
-  showResultCard(obj,"AI 추정값 · 확인 후 기록에 추가하세요");
+  showResultCard(obj,"AI 추정값 · 실제 먹은 양을 확인해주세요.",{reanalyze:async function(nextCfg,base,percent,change){var prompt=PHOTO_PROMPT+portionCorrectionPrompt(base,percent,change);return nextCfg.provider==="anthropic"?callAnthropic(nextCfg.key,b64,mime,prompt):nextCfg.provider==="openai"?callOpenAI(nextCfg.key,dataUrl,prompt):callGemini(nextCfg.key,b64,mime,prompt);}});
 }
 function parseJSON(t){try{return JSON.parse(t);}catch(e){var m=t&&t.match(/\{[\s\S]*\}/);if(m)return JSON.parse(m[0]);throw new Error("JSON 파싱 실패");}}
 
-// ---- 텍스트 → AI 분석 (여러 음식 자동 추가) ----
-var TEXT_PROMPT='한국어로 입력한 음식과 섭취량을 기준으로 영양성분을 추정한다. 양이 명시되면 그 양을 사용하고, 없으면 일반적인 1인분을 가정한다. 여러 음식은 각각 나누어 단일 JSON 객체 {"items":[{"name":"음식명","serving":"섭취량","kcal":0,"carb":0,"protein":0,"fat":0,"satfat":0,"transfat":0,"chol":0,"sugar":0,"fiber":0,"sodium":0,"purine":0}]} 형식으로만 반환한다. 숫자는 단위 없이 실제 추정값으로 채운다. kcal은 kcal, 탄수화물·단백질·지방·당류·식이섬유는 g, 콜레스테롤·나트륨·퓨린은 mg이다. 음식이 없거나 판별할 수 없는 입력이면 {"items":[]}를 반환한다.';
+// ---- 텍스트 → AI 분석 (실제 섭취량 확인 후 추가) ----
+var TEXT_PROMPT='한국어로 입력한 음식과 섭취량을 기준으로 영양성분을 추정한다. 양이 명시되면 그 양을 사용하고, 없으면 일반적인 1인분을 가정한다. 사용자가 반만 먹음, 남김, 특정 재료만 먹음, 케첩·소스 제외 등을 명시하면 실제로 먹은 양과 구성만 반영하며 제외한 재료는 합산하지 않는다. 여러 음식은 각각 나누어 단일 JSON 객체 {"items":[{"name":"음식명","serving":"섭취량","kcal":0,"carb":0,"protein":0,"fat":0,"satfat":0,"transfat":0,"chol":0,"sugar":0,"fiber":0,"sodium":0,"purine":0}]} 형식으로만 반환한다. 숫자는 단위 없이 실제 추정값으로 채운다. kcal은 kcal, 탄수화물·단백질·지방·당류·식이섬유는 g, 콜레스테롤·나트륨·퓨린은 mg이다. 음식이 없거나 판별할 수 없는 입력이면 {"items":[]}를 반환한다.';
 function coachingLine(){
   var t=totals(),out=[];
   out.push("오늘 "+Math.round(t.kcal).toLocaleString("ko-KR")+"kcal · 단백질 "+fmt(t.protein)+"g");
@@ -734,24 +903,22 @@ document.getElementById("analyzeText").onclick=function(){
 var textAnalyzing=false;
 async function analyzeText(cfg,txt){
   if(textAnalyzing)return;
-  textAnalyzing=true;
+  textAnalyzing=true;photoRunId++;
   var button=document.getElementById("analyzeText");
   var input=document.getElementById("foodText");
   var targetDate=view,originalLabel=button.textContent;
   button.disabled=true;button.textContent="⏳ 분석 중…";
   loadingCard("AI가 글을 분석 중");
+  var pendingCard=document.getElementById("photoResult").firstElementChild;
   try{
     var result=await callTextAI(cfg,txt);
     if(view!==targetDate)throw new Error("분석 중 날짜가 바뀌었어요. 기록할 날짜에서 다시 시도해주세요.");
+    if(!sb.classList.contains("open")||document.getElementById("photoResult").firstElementChild!==pendingCard)return;
     var items=result.items;
-    items.forEach(function(o){o.emo="🍽";addCustom(o);});
-    if(input.value.trim()===txt)input.value="";
-    var names=items.map(function(o){return photoEscape(o.name)+"("+Math.round(o.kcal)+"kcal)";}).join(", ");
-    document.getElementById("photoResult").innerHTML='<div class="photobox"><div class="pt">✅ '+items.length+'개 추가됨</div>'+
-      '<p style="margin-bottom:6px">'+names+'</p><p style="color:var(--ink2)"><b>'+photoEscape(coachingLine())+'</b></p></div>';
-    document.querySelector(".sheet").scrollTop=0;
+    items.forEach(function(o){o.emo="🍽";});
+    showPortionEditor(items,{targetDate:targetDate,note:"AI 추정값 · 음식별로 먹은 양을 선택하세요. 재료가 달라졌다면 수정 메모를 적어 재분석하세요.",afterSave:function(){if(input.value.trim()===txt)input.value="";}});
   }catch(e){
-    errCard("분석 실패: "+photoEscape(e&&e.message||e)+"<br>입력 내용은 유지했어요. 다시 시도하거나 설정을 확인해주세요.");
+    if(sb.classList.contains("open")&&document.getElementById("photoResult").firstElementChild===pendingCard)errCard("분석 실패: "+photoEscape(e&&e.message||e)+"<br>입력 내용은 유지했어요. 다시 시도하거나 설정을 확인해주세요.");
   }finally{
     textAnalyzing=false;button.disabled=false;button.textContent=originalLabel;
   }
@@ -793,20 +960,20 @@ async function callGeminiText(key,txt){
   }
   throw last||new Error("Gemini 분석 모델을 사용할 수 없어요.");
 }
-async function callOpenAI(key,dataUrl){
-  var j=await photoFetchJson("https://api.openai.com/v1/chat/completions",{"Content-Type":"application/json","Authorization":"Bearer "+key},{model:"gpt-4o-mini",max_tokens:1000,response_format:{type:"json_object"},messages:[{role:"user",content:[{type:"text",text:PHOTO_PROMPT},{type:"image_url",image_url:{url:dataUrl}}]}]},key);
+async function callOpenAI(key,dataUrl,prompt){
+  var j=await photoFetchJson("https://api.openai.com/v1/chat/completions",{"Content-Type":"application/json","Authorization":"Bearer "+key},{model:"gpt-4o-mini",max_tokens:1000,response_format:{type:"json_object"},messages:[{role:"user",content:[{type:"text",text:prompt||PHOTO_PROMPT},{type:"image_url",image_url:{url:dataUrl}}]}]},key);
   var c=j.choices&&j.choices[0];
   if(!c||!c.message||c.message.refusal||c.finish_reason==="length")throw new Error("OpenAI의 사진 분석 응답이 비어 있거나 중단됐어요.");
   return photoParseResult(c.message.content);
 }
-async function callGemini(key,b64,mime){
+async function callGemini(key,b64,mime,prompt){
   // 사진 분석만 현재 지원 모델로 전환한다. 모델 오류·제한 시 기존 Flash 대안을 사용한다.
   var models=["gemini-3.5-flash-lite","gemini-flash-latest","gemini-2.5-flash-lite"];
   var last;
   for(var i=0;i<models.length;i++){
     var j;
     try{
-      j=await photoFetchJson("https://generativelanguage.googleapis.com/v1beta/models/"+models[i]+":generateContent",{"Content-Type":"application/json","x-goog-api-key":key},{contents:[{role:"user",parts:[{text:PHOTO_PROMPT},{inlineData:{mimeType:mime,data:b64}}]}],generationConfig:{responseMimeType:"application/json",maxOutputTokens:4096}},key);
+      j=await photoFetchJson("https://generativelanguage.googleapis.com/v1beta/models/"+models[i]+":generateContent",{"Content-Type":"application/json","x-goog-api-key":key},{contents:[{role:"user",parts:[{text:prompt||PHOTO_PROMPT},{inlineData:{mimeType:mime,data:b64}}]}],generationConfig:{responseMimeType:"application/json",maxOutputTokens:4096}},key);
     }catch(e){
       last=e;
       var modelUnavailable=(e.status===400||e.status===403)&&/model|모델/i.test(e.detail||"")&&/not found|not supported|not available|permission|access|unsupported|deprecated/i.test(e.detail||"");
@@ -820,8 +987,8 @@ async function callGemini(key,b64,mime){
   }
   throw last||new Error("Gemini 사진 분석 모델을 사용할 수 없어요.");
 }
-async function callAnthropic(key,b64,mime){
-  var j=await photoFetchJson("https://api.anthropic.com/v1/messages",{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},{model:"claude-haiku-5-5",max_tokens:1000,messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:mime,data:b64}},{type:"text",text:PHOTO_PROMPT}]}]},key);
+async function callAnthropic(key,b64,mime,prompt){
+  var j=await photoFetchJson("https://api.anthropic.com/v1/messages",{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},{model:"claude-haiku-5-5",max_tokens:1000,messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:mime,data:b64}},{type:"text",text:prompt||PHOTO_PROMPT}]}]},key);
   if(!Array.isArray(j.content)||j.stop_reason==="max_tokens"||j.stop_reason==="refusal")throw new Error("Claude가 사진 분석 응답을 완료하지 못했어요.");
   return photoParseResult(j.content.filter(function(p){return p.type==="text";}).map(function(p){return p.text;}).join(""));
 }
@@ -906,6 +1073,7 @@ function barcodeButton(id,label,primary){
 function barcodeShowResult(product,code,run){
   if(run!==barcodeRun)return;
   var targetDate=view,pr=document.getElementById("photoResult"),amount=product.serving||product.base;
+  var referenceAmount=amount,referenceLabel=product.serving?"1회 제공량":"기준량";
   var qVal=String(Math.round(amount*10)/10);
   pr.innerHTML='<div class="photobox"><div class="pt">✅ '+photoEscape(product.name)+'</div>'+
     '<p style="color:var(--muted)"> '+photoEscape(product.source)+' · '+photoEscape(code)+' · '+fmt(product.base)+product.unit+' 기준</p>'+
@@ -913,24 +1081,32 @@ function barcodeShowResult(product,code,run){
     '<div style="display:flex;align-items:center;gap:6px;margin:6px 0;flex-wrap:wrap"><input id="barcodeAmount" type="number" inputmode="decimal" min="0.1" step="any" value="'+qVal+'" class="search" style="flex:1;min-width:90px;margin:0">'+
     (product.serving?barcodeButton("barcodeServing","1회 제공량",false):"")+
     (product.pack?barcodeButton("barcodePack","한 포장",false):"")+'</div>'+
+    '<p id="barcodeRatioReference" style="font-size:12px;color:var(--muted);margin:4px 0"></p><div class="portion-quick">'+PORTION_QUICK.filter(function(p){return p[0]>0;}).map(function(p){return portionButton(p[1],false,'data-barcode-percent="'+p[0]+'" aria-pressed="false"');}).join("")+'</div>'+
     '<div id="barcodeNutritionRows" style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:12.5px;margin:8px 0"></div>'+
     '<p id="barcodeUnknown" style="font-size:11px;color:var(--muted)"></p>'+
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">'+barcodeButton("barcodeEdit","라벨 직접 보정",false)+barcodeButton("barcodeAdd","＋ 기록에 추가",true)+'</div></div>';
-  var input=document.getElementById("barcodeAmount"),add=document.getElementById("barcodeAdd");
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">'+barcodeButton("barcodeEdit","라벨 직접 보정",false)+barcodeButton("barcodeAdjust","재료 빼기·추가",false)+barcodeButton("barcodeAdd","＋ 기록에 추가",true)+'</div></div>';
+  var input=document.getElementById("barcodeAmount"),add=document.getElementById("barcodeAdd"),adjust=document.getElementById("barcodeAdjust");
   function update(){
     var o;
-    try{o=barcodeScale(product,input.value);add.disabled=false;}
-    catch(e){document.getElementById("barcodeNutritionRows").textContent=e.message;add.disabled=true;return;}
+    try{o=barcodeScale(product,input.value);add.disabled=false;adjust.disabled=false;}
+    catch(e){document.getElementById("barcodeNutritionRows").textContent=e.message;add.disabled=true;adjust.disabled=true;return;}
     document.getElementById("barcodeNutritionRows").innerHTML=["kcal","carb","protein","fat","sugar","sodium","satfat","fiber"].map(function(k){
       return '<div style="display:flex;justify-content:space-between;gap:5px"><span style="color:var(--muted)">'+BARCODE_LABELS[k]+'</span><b>'+(o[k]===null?"미등록":fmt(o[k])+barcodeUnit(k))+'</b></div>';
     }).join("");
+    document.getElementById("barcodeRatioReference").textContent=referenceLabel+" "+portionAmountFmt(referenceAmount)+product.unit+" 대비";
+    pr.querySelectorAll("[data-barcode-percent]").forEach(function(btn){btn.setAttribute("aria-pressed",String(Math.abs(Number(input.value)-referenceAmount*Number(btn.dataset.barcodePercent)/100)<0.0001));});
     var missing=BARCODE_FIELDS.filter(function(k){return o[k]===null;});
     document.getElementById("barcodeUnknown").textContent=missing.length?"미등록 항목: "+missing.map(function(k){return BARCODE_LABELS[k];}).join(", ")+". 기존 기록 형식에서는 빠진 항목이 0으로 저장되므로 라벨을 확인해주세요.":"포장지 영양성분표와 실제 섭취량을 확인해주세요.";
   }
   input.oninput=update;
-  var servingBtn=document.getElementById("barcodeServing");if(servingBtn)servingBtn.onclick=function(){input.value=String(product.serving);update();};
-  var packBtn=document.getElementById("barcodePack");if(packBtn)packBtn.onclick=function(){input.value=String(product.pack);update();};
+  pr.querySelectorAll("[data-barcode-percent]").forEach(function(btn){btn.onclick=function(){input.value=String(referenceAmount*Number(btn.dataset.barcodePercent)/100);update();};});
+  var servingBtn=document.getElementById("barcodeServing");if(servingBtn)servingBtn.onclick=function(){referenceAmount=product.serving;referenceLabel="1회 제공량";input.value=String(referenceAmount);update();};
+  var packBtn=document.getElementById("barcodePack");if(packBtn)packBtn.onclick=function(){referenceAmount=product.pack;referenceLabel="한 포장";input.value=String(referenceAmount);update();};
   document.getElementById("barcodeEdit").onclick=function(){barcodeShowManual(code,run,"포장지에 표시된 영양성분으로 보정하세요.",product);};
+  adjust.onclick=function(){
+    if(run!==barcodeRun||view!==targetDate)return;
+    try{var value=input.value,base=barcodeScale(product,value);showPortionEditor([base],{targetDate:targetDate,note:"선택한 섭취량 기준 · 재료를 변경하면 라벨값 대신 AI 추정값을 사용해요.",onBack:function(){barcodeShowResult(product,code,run);var amountInput=document.getElementById("barcodeAmount");if(amountInput){amountInput.value=value;amountInput.oninput();}}});var noteInput=document.querySelector("#portionEditor .portion-change");if(noteInput)noteInput.focus();}catch(e){errCard(photoEscape(e.message));}
+  };
   add.onclick=function(){
     if(run!==barcodeRun||view!==targetDate){errCard("기록 날짜가 바뀌었어요. 다시 조회해주세요.");return;}
     try{var o=barcodeScale(product,input.value);add.disabled=true;addCustom(o);sb.classList.remove("open");}
@@ -965,21 +1141,22 @@ async function lookupBarcode(code,run){
   var stored=barcodeReadLocal(code);
   if(stored){barcodeShowResult(stored,code,run);return;}
   loadingCard("바코드 조회 중 ("+code+")");
+  var pendingCard=document.getElementById("photoResult").firstElementChild;
   var controller=new AbortController();barcodeLookupController=controller;
   var timer=setTimeout(function(){controller.abort();},15000);
   try{
     var fields="product_name,product_name_ko,nutriments,serving_size,serving_quantity,serving_quantity_unit,product_quantity,product_quantity_unit,quantity";
     var r=await fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json?fields="+encodeURIComponent(fields),{signal:controller.signal});
-    if(run!==barcodeRun)return;
+    if(run!==barcodeRun||document.getElementById("photoResult").firstElementChild!==pendingCard)return;
     if(r.status===404){barcodeShowManual(code,run,"제품 DB에 등록되지 않은 바코드예요. 라벨의 값을 입력해주세요.");return;}
     if(!r.ok)throw new Error(r.status===429?"제품 조회 한도에 도달했어요. 잠시 후 다시 시도하거나 직접 등록하세요.":"제품 조회 서버 오류 (HTTP "+r.status+").");
-    var j=await r.json();if(run!==barcodeRun)return;
+    var j=await r.json();if(run!==barcodeRun||document.getElementById("photoResult").firstElementChild!==pendingCard)return;
     if(j.status!==1||!j.product){barcodeShowManual(code,run,"제품 DB에 등록되지 않은 바코드예요. 라벨의 값을 입력해주세요.");return;}
     var product=barcodeFromOFF(j.product,code);
     if(!product){barcodeShowManual(code,run,"제품은 찾았지만 칼로리·탄단지 정보가 부족해요. 포장지 영양성분을 등록해주세요.",{name:j.product.product_name_ko||j.product.product_name});return;}
     barcodeShowResult(product,code,run);
   }catch(e){
-    if(run===barcodeRun)barcodeShowManual(code,run,controller.signal.aborted?"제품 조회 시간이 초과됐어요. 다시 조회하거나 직접 등록하세요.":e instanceof TypeError?"제품 DB에 연결하지 못했어요. 인터넷을 확인하거나 직접 등록하세요.":String(e.message||e));
+    if(run===barcodeRun&&document.getElementById("photoResult").firstElementChild===pendingCard)barcodeShowManual(code,run,controller.signal.aborted?"제품 조회 시간이 초과됐어요. 다시 조회하거나 직접 등록하세요.":e instanceof TypeError?"제품 DB에 연결하지 못했어요. 인터넷을 확인하거나 직접 등록하세요.":String(e.message||e));
   }finally{clearTimeout(timer);if(barcodeLookupController===controller)barcodeLookupController=null;}
 }
 function releaseBarcodeCamera(){
@@ -1020,7 +1197,7 @@ function loadBarcodeScanner(){
 async function startScan(){
   var host=document.getElementById("scanBox"),status=document.getElementById("barcodeScanStatus");
   if(host.style.display==="block")return;
-  var run=++barcodeRun;
+  var run=++barcodeRun;photoRunId++;
   if(barcodeLookupController)barcodeLookupController.abort();
   barcodeScanAccepted=false;host.style.display="block";document.getElementById("barcodeManualCode").value="";
   status.textContent="카메라를 준비 중이에요. 바코드 숫자로도 조회할 수 있어요.";
