@@ -234,7 +234,22 @@
   </div>
 </div>
 
-<div id="scanBox" style="display:none;position:fixed;inset:0;z-index:60;background:#000;"></div>
+<div id="scanBox" style="display:none;position:fixed;inset:0;z-index:60;background:var(--surface);color:var(--ink);overflow:auto;padding:16px;padding-top:max(16px,env(safe-area-inset-top));box-sizing:border-box">
+  <div style="max-width:480px;margin:auto">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <h3 style="margin:0">🏷 바코드 스캔</h3>
+      <button id="barcodeClose" type="button" aria-label="스캐너 닫기" style="border:1px solid var(--border);background:var(--surface);color:var(--ink);padding:10px 14px;border-radius:10px;font-weight:700">닫기 ×</button>
+    </div>
+    <div id="barcodeReader" style="width:100%;min-height:0;overflow:hidden;border-radius:12px"></div>
+    <p id="barcodeScanStatus" role="status" style="font-size:13px;color:var(--muted);line-height:1.5;margin:12px 0">카메라에 바코드를 맞춰주세요.</p>
+    <label for="barcodeManualCode" style="font-size:13px;font-weight:700">바코드 번호 직접 입력</label>
+    <div style="display:flex;gap:8px;margin-top:7px">
+      <input id="barcodeManualCode" type="text" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="제품 숫자 8~14자리" class="search" style="flex:1;min-width:0;margin:0">
+      <button id="barcodeManualLookup" type="button" style="border:0;background:var(--blue);color:#fff;border-radius:10px;padding:0 16px;font-weight:800">조회</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px">카메라가 작동하지 않아도 숫자로 조회할 수 있어요.</p>
+  </div>
+</div>
 <div class="sheet-bg" id="setBg">
   <div class="sheet" style="max-height:auto">
     <div class="grab"></div>
@@ -812,32 +827,225 @@ async function callAnthropic(key,b64,mime){
 }
 
 // ---- 바코드 → Open Food Facts ----
-document.getElementById("mBarcode").onclick=function(){startScan();};
-var scanner=null;
-function startScan(){
-  var host=document.getElementById("scanBox");host.style.display="block";
-  if(typeof Html5Qrcode==="undefined"){host.style.display="none";errCard("바코드 스캐너 로딩 실패(인터넷 필요). 검색으로 추가하거나 채팅으로 알려주세요.");return;}
-  if(!location.protocol.startsWith("https")&&location.hostname!=="localhost"){
-    host.style.display="none";errCard("카메라는 <b>https 주소로 호스팅한 뒤</b> 열어야 작동해요. 지금은 검색으로 추가하세요.");return;}
-  scanner=new Html5Qrcode("scanBox");
-  scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:250,height:150}},
-    function(code){stopScan();lookupBarcode(code);},function(){}).catch(function(e){host.style.display="none";errCard("카메라를 열 수 없어요: "+e);});
+var barcodeRun=0,scanner=null,scannerStart=null,scannerStopPromise=Promise.resolve(),barcodeLookupController=null;
+var BARCODE_KEY="sikdan_barcode_v1",barcodeScanAccepted=false;
+var BARCODE_FIELDS=["kcal","carb","protein","fat","satfat","transfat","chol","sugar","fiber","sodium","purine"];
+var BARCODE_LABELS={kcal:"칼로리",carb:"탄수화물",protein:"단백질",fat:"지방",satfat:"포화지방",transfat:"트랜스지방",chol:"콜레스테롤",sugar:"당류",fiber:"식이섬유",sodium:"나트륨",purine:"퓨린"};
+function barcodeCleanCode(value){
+  var code=String(value||"").replace(/[\s-]/g,"");
+  return /^(?:\d{8}|\d{12}|\d{13}|\d{14})$/.test(code)?code:"";
 }
-function stopScan(){var host=document.getElementById("scanBox");if(scanner){scanner.stop().then(function(){scanner.clear();host.style.display="none";}).catch(function(){host.style.display="none";});}else host.style.display="none";}
-function lookupBarcode(code){
+function barcodeSafeName(value){return String(value||"").replace(/[<>&]/g,"").trim().slice(0,140);}
+function barcodeNumber(value){
+  if(value===null||value===undefined||typeof value==="boolean"||typeof value==="object"||String(value).trim()==="")return null;
+  var n=Number(value);return Number.isFinite(n)&&n>=0?n:null;
+}
+function barcodeMeasure(n,unit){
+  var v=barcodeNumber(n),u=String(unit||"").trim().toLowerCase();
+  if(v===null||v<=0)return null;
+  if(u==="kg")return {value:v*1000,unit:"g"};
+  if(u==="g")return {value:v,unit:"g"};
+  if(u==="mg")return {value:v/1000,unit:"g"};
+  if(u==="l")return {value:v*1000,unit:"ml"};
+  if(u==="cl")return {value:v*10,unit:"ml"};
+  if(u==="ml")return {value:v,unit:"ml"};
+  return null;
+}
+function barcodeServingText(value){
+  var m=String(value||"").match(/(\d+(?:[.,]\d+)?)\s*(kg|mg|ml|cl|g|l)\b/i);
+  return m?barcodeMeasure(m[1].replace(",","."),m[2]):null;
+}
+function barcodePackText(value){
+  var m=String(value||"").trim().match(/^(\d+(?:[.,]\d+)?)\s*(kg|mg|ml|cl|g|l)$/i);
+  return m?barcodeMeasure(m[1].replace(",","."),m[2]):null;
+}
+function barcodeNutrients(n,suffix){
+  function val(k){return barcodeNumber(n[k+suffix]);}
+  function mg(k){var v=val(k);return v===null?null:v*1000;}
+  var kcal=val("energy-kcal");
+  if(kcal===null){var kj=val("energy-kj");if(kj===null)kj=val("energy");if(kj!==null)kcal=kj/4.184;}
+  var sodium=mg("sodium");
+  if(sodium===null){var salt=val("salt");if(salt!==null)sodium=salt*1000/2.5;}
+  return {kcal:kcal,carb:val("carbohydrates"),protein:val("proteins"),fat:val("fat"),satfat:val("saturated-fat"),transfat:val("trans-fat"),chol:mg("cholesterol"),sugar:val("sugars"),fiber:val("fiber"),sodium:sodium,purine:null};
+}
+function barcodeHasCore(n){return ["kcal","carb","protein","fat"].every(function(k){return barcodeNumber(n[k])!==null;});}
+function barcodeFromOFF(p,code){
+  var n=p.nutriments||{};
+  var pack=barcodeMeasure(p.product_quantity,p.product_quantity_unit)||barcodePackText(p.quantity);
+  var serving=barcodeMeasure(p.serving_quantity,p.serving_quantity_unit)||barcodeServingText(p.serving_size);
+  if(!serving&&barcodeNumber(p.serving_quantity)>0)serving={value:Number(p.serving_quantity),unit:pack?pack.unit:"g"};
+  var unit=pack?pack.unit:serving?serving.unit:"g";
+  var base=100,values=barcodeNutrients(n,"_100g");
+  if(!barcodeHasCore(values)){
+    values=barcodeNutrients(n,"_serving");
+    if(!barcodeHasCore(values))return null;
+    if(serving){base=serving.value;unit=serving.unit;}else{base=1;unit="회";}
+  }
+  return {name:barcodeSafeName(p.product_name_ko||p.product_name)||("제품 "+code),unit:unit,base:base,
+    serving:serving&&serving.unit===unit?serving.value:unit==="회"?1:null,
+    pack:pack&&pack.unit===unit?pack.value:null,nutrients:values,source:"Open Food Facts"};
+}
+function barcodeReadLocal(code){
+  try{var v=JSON.parse(localStorage.getItem(BARCODE_KEY)||"{}")[code];return v&&v.nutrients&&barcodeHasCore(v.nutrients)&&barcodeNumber(v.base)>0&&["g","ml","회"].indexOf(v.unit)>=0?v:null;}catch(e){return null;}
+}
+function barcodeSaveLocal(code,value){
+  try{var data=JSON.parse(localStorage.getItem(BARCODE_KEY)||"{}");if(!data||typeof data!=="object"||Array.isArray(data))data={};data[code]=value;localStorage.setItem(BARCODE_KEY,JSON.stringify(data));return true;}catch(e){return false;}
+}
+function barcodeScale(product,amount){
+  var a=barcodeNumber(amount);
+  if(a===null||a<=0||a>100000)throw new Error("섭취량을 올바르게 입력해주세요.");
+  var ratio=a/product.base,out={emo:"🏷",name:barcodeSafeName(product.name)||"제품",serving:fmt(a)+product.unit};
+  BARCODE_FIELDS.forEach(function(k){var v=barcodeNumber(product.nutrients[k]);out[k]=v===null?null:v*ratio;});
+  out.kcal=Math.round(out.kcal);
+  return out;
+}
+function barcodeUnit(k){return k==="kcal"?"kcal":k==="sodium"||k==="chol"||k==="purine"?"mg":"g";}
+function barcodeButton(id,label,primary){
+  return '<button type="button" id="'+id+'" style="border:0;border-radius:10px;background:'+(primary?'var(--blue)':'var(--surface)')+';color:'+(primary?'#fff':'var(--ink)')+';'+(primary?'':'border:1px solid var(--border);')+'font-weight:800;padding:11px;font-size:13px;cursor:pointer">'+label+'</button>';
+}
+function barcodeShowResult(product,code,run){
+  if(run!==barcodeRun)return;
+  var targetDate=view,pr=document.getElementById("photoResult"),amount=product.serving||product.base;
+  var qVal=String(Math.round(amount*10)/10);
+  pr.innerHTML='<div class="photobox"><div class="pt">✅ '+photoEscape(product.name)+'</div>'+
+    '<p style="color:var(--muted)"> '+photoEscape(product.source)+' · '+photoEscape(code)+' · '+fmt(product.base)+product.unit+' 기준</p>'+
+    '<label for="barcodeAmount" style="font-size:13px;font-weight:700">실제 먹은 양 ('+product.unit+')</label>'+
+    '<div style="display:flex;align-items:center;gap:6px;margin:6px 0;flex-wrap:wrap"><input id="barcodeAmount" type="number" inputmode="decimal" min="0.1" step="any" value="'+qVal+'" class="search" style="flex:1;min-width:90px;margin:0">'+
+    (product.serving?barcodeButton("barcodeServing","1회 제공량",false):"")+
+    (product.pack?barcodeButton("barcodePack","한 포장",false):"")+'</div>'+
+    '<div id="barcodeNutritionRows" style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:12.5px;margin:8px 0"></div>'+
+    '<p id="barcodeUnknown" style="font-size:11px;color:var(--muted)"></p>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">'+barcodeButton("barcodeEdit","라벨 직접 보정",false)+barcodeButton("barcodeAdd","＋ 기록에 추가",true)+'</div></div>';
+  var input=document.getElementById("barcodeAmount"),add=document.getElementById("barcodeAdd");
+  function update(){
+    var o;
+    try{o=barcodeScale(product,input.value);add.disabled=false;}
+    catch(e){document.getElementById("barcodeNutritionRows").textContent=e.message;add.disabled=true;return;}
+    document.getElementById("barcodeNutritionRows").innerHTML=["kcal","carb","protein","fat","sugar","sodium","satfat","fiber"].map(function(k){
+      return '<div style="display:flex;justify-content:space-between;gap:5px"><span style="color:var(--muted)">'+BARCODE_LABELS[k]+'</span><b>'+(o[k]===null?"미등록":fmt(o[k])+barcodeUnit(k))+'</b></div>';
+    }).join("");
+    var missing=BARCODE_FIELDS.filter(function(k){return o[k]===null;});
+    document.getElementById("barcodeUnknown").textContent=missing.length?"미등록 항목: "+missing.map(function(k){return BARCODE_LABELS[k];}).join(", ")+". 기존 기록 형식에서는 빠진 항목이 0으로 저장되므로 라벨을 확인해주세요.":"포장지 영양성분표와 실제 섭취량을 확인해주세요.";
+  }
+  input.oninput=update;
+  var servingBtn=document.getElementById("barcodeServing");if(servingBtn)servingBtn.onclick=function(){input.value=String(product.serving);update();};
+  var packBtn=document.getElementById("barcodePack");if(packBtn)packBtn.onclick=function(){input.value=String(product.pack);update();};
+  document.getElementById("barcodeEdit").onclick=function(){barcodeShowManual(code,run,"포장지에 표시된 영양성분으로 보정하세요.",product);};
+  add.onclick=function(){
+    if(run!==barcodeRun||view!==targetDate){errCard("기록 날짜가 바뀌었어요. 다시 조회해주세요.");return;}
+    try{var o=barcodeScale(product,input.value);add.disabled=true;addCustom(o);sb.classList.remove("open");}
+    catch(e){add.disabled=false;errCard(photoEscape(e.message));}
+  };
+  update();document.querySelector(".sheet").scrollTop=0;
+}
+function barcodeShowManual(code,run,message,existing){
+  if(run!==barcodeRun)return;
+  var p=existing||{},n=p.nutrients||{},pr=document.getElementById("photoResult");
+  pr.innerHTML='<div class="photobox"><div class="pt">🏷 제품 영양성분 직접 등록</div><p style="color:var(--muted)">'+photoEscape(message)+'<br>바코드 '+photoEscape(code)+' · 이 기기에 저장하면 다음 스캔 때 재사용할 수 있어요.</p>'+
+    '<label for="barcodeName" style="font-size:12px;font-weight:700">제품명</label><input id="barcodeName" class="search" value="'+photoEscape(p.name||"")+'" placeholder="포장지 제품명">'+
+    '<label style="font-size:12px;font-weight:700">영양성분표 기준량</label><div style="display:flex;gap:6px;margin:6px 0"><input id="barcodeBase" type="number" min="0.1" step="any" inputmode="decimal" class="search" style="flex:1;margin:0" value="'+(p.base||100)+'"><select id="barcodeUnit" class="search" style="width:92px;margin:0"><option value="g">g</option><option value="ml">ml</option><option value="회">1회(인분)</option></select></div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 10px">'+BARCODE_FIELDS.map(function(k,i){
+      return '<label style="font-size:12px;font-weight:700">'+BARCODE_LABELS[k]+' ('+barcodeUnit(k)+')'+(i<4?" *":"")+'<input id="barcodeN_'+k+'" type="number" inputmode="decimal" step="any" min="0" class="search" style="margin:3px 0 0" value="'+(barcodeNumber(n[k])===null?"":n[k])+'" placeholder="'+(i<4?"필수":"모르면 비워두기")+'"></label>';
+    }).join("")+'</div><p id="barcodeManualError" role="status" style="color:var(--muted);font-size:12px"></p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'+barcodeButton("barcodeTryAgain","다시 스캔",false)+barcodeButton("barcodeSaveProduct","제품 저장",true)+'</div></div>';
+  document.getElementById("barcodeUnit").value=p.unit||"g";
+  document.getElementById("barcodeTryAgain").onclick=startScan;
+  document.getElementById("barcodeSaveProduct").onclick=function(){
+    var name=barcodeSafeName(document.getElementById("barcodeName").value),base=barcodeNumber(document.getElementById("barcodeBase").value),unit=document.getElementById("barcodeUnit").value,values={};
+    BARCODE_FIELDS.forEach(function(k){values[k]=barcodeNumber(document.getElementById("barcodeN_"+k).value);});
+    var error=document.getElementById("barcodeManualError");
+    if(!name||!base||base>100000||!barcodeHasCore(values)){error.textContent="제품명, 기준량, 칼로리와 탄단지를 확인해주세요.";return;}
+    var changed={name:name,base:base,unit:unit,serving:p.unit===unit?p.serving:unit==="회"?1:null,pack:p.unit===unit?p.pack:null,nutrients:values,source:"직접 등록한 영양성분표"};
+    if(!barcodeSaveLocal(code,changed)){error.textContent="제품 정보를 저장하지 못했어요. 기기 저장 공간을 확인해주세요.";return;}
+    barcodeShowResult(changed,code,run);
+  };
+  document.querySelector(".sheet").scrollTop=0;
+}
+async function lookupBarcode(code,run){
+  if(run!==barcodeRun)return;
+  var stored=barcodeReadLocal(code);
+  if(stored){barcodeShowResult(stored,code,run);return;}
   loadingCard("바코드 조회 중 ("+code+")");
-  fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json?fields=product_name,product_name_ko,nutriments,serving_size")
-   .then(function(r){return r.json();})
-   .then(function(j){
-     if(j.status!==1||!j.product){errCard("이 제품은 무료 DB에 없어요(국내 제품은 많이 없어요). 뒷면 라벨을 <b>채팅으로</b> 보내주면 넣어드릴게요.");return;}
-     var n=j.product.nutriments||{},g=function(k){return num(n[k+"_100g"]);};
-     var obj={emo:"🏷",name:j.product.product_name_ko||j.product.product_name||("제품 "+code),serving:"100g",
-       kcal:Math.round(num(n["energy-kcal_100g"])),carb:g("carbohydrates"),protein:g("proteins"),fat:g("fat"),
-       satfat:g("saturated-fat"),transfat:g("trans-fat"),chol:0,sugar:g("sugars"),fiber:g("fiber"),
-       sodium:Math.round(num(n["sodium_100g"])*1000),purine:0};
-     showResultCard(obj,"Open Food Facts · 100g 기준");
-   }).catch(function(e){errCard("조회 실패: "+e+"<br>검색으로 추가하거나 채팅으로 알려주세요.");});
+  var controller=new AbortController();barcodeLookupController=controller;
+  var timer=setTimeout(function(){controller.abort();},15000);
+  try{
+    var fields="product_name,product_name_ko,nutriments,serving_size,serving_quantity,serving_quantity_unit,product_quantity,product_quantity_unit,quantity";
+    var r=await fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json?fields="+encodeURIComponent(fields),{signal:controller.signal});
+    if(run!==barcodeRun)return;
+    if(r.status===404){barcodeShowManual(code,run,"제품 DB에 등록되지 않은 바코드예요. 라벨의 값을 입력해주세요.");return;}
+    if(!r.ok)throw new Error(r.status===429?"제품 조회 한도에 도달했어요. 잠시 후 다시 시도하거나 직접 등록하세요.":"제품 조회 서버 오류 (HTTP "+r.status+").");
+    var j=await r.json();if(run!==barcodeRun)return;
+    if(j.status!==1||!j.product){barcodeShowManual(code,run,"제품 DB에 등록되지 않은 바코드예요. 라벨의 값을 입력해주세요.");return;}
+    var product=barcodeFromOFF(j.product,code);
+    if(!product){barcodeShowManual(code,run,"제품은 찾았지만 칼로리·탄단지 정보가 부족해요. 포장지 영양성분을 등록해주세요.",{name:j.product.product_name_ko||j.product.product_name});return;}
+    barcodeShowResult(product,code,run);
+  }catch(e){
+    if(run===barcodeRun)barcodeShowManual(code,run,controller.signal.aborted?"제품 조회 시간이 초과됐어요. 다시 조회하거나 직접 등록하세요.":e instanceof TypeError?"제품 DB에 연결하지 못했어요. 인터넷을 확인하거나 직접 등록하세요.":String(e.message||e));
+  }finally{clearTimeout(timer);if(barcodeLookupController===controller)barcodeLookupController=null;}
 }
+function releaseBarcodeCamera(){
+  var oldScanner=scanner,oldStart=scannerStart;scanner=null;scannerStart=null;
+  scannerStopPromise=scannerStopPromise.catch(function(){}).then(async function(){
+    if(!oldScanner)return;
+    try{if(oldStart)await oldStart;}catch(e){}
+    try{if(oldScanner.isScanning)await oldScanner.stop();}catch(e){}
+    // 라이브러리 중단 실패시에도 남은 카메라 스트림을 해제한다.
+    document.querySelectorAll("#barcodeReader video").forEach(function(v){if(v.srcObject&&v.srcObject.getTracks)v.srcObject.getTracks().forEach(function(track){track.stop();});});
+    try{oldScanner.clear();}catch(e){}
+  });
+  return scannerStopPromise;
+}
+function stopScan(){
+  barcodeRun++;barcodeScanAccepted=true;
+  if(barcodeLookupController)barcodeLookupController.abort();
+  document.getElementById("scanBox").style.display="none";
+  return releaseBarcodeCamera();
+}
+function acceptBarcode(raw,run){
+  if(run!==barcodeRun||barcodeScanAccepted)return;
+  var code=barcodeCleanCode(raw);
+  if(!code){document.getElementById("barcodeScanStatus").textContent="제품 바코드 숫자 8·12·13·14자리를 입력해주세요.";return;}
+  barcodeScanAccepted=true;
+  document.getElementById("scanBox").style.display="none";
+  releaseBarcodeCamera();lookupBarcode(code,run);
+}
+function loadBarcodeScanner(){
+  if(typeof Html5Qrcode!=="undefined")return Promise.resolve();
+  return new Promise(function(resolve,reject){
+    var tag=document.createElement("script"),timer=setTimeout(function(){tag.remove();reject(new Error("스캐너 로딩 시간 초과"));},8000);
+    tag.src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js";
+    tag.onload=function(){clearTimeout(timer);typeof Html5Qrcode!=="undefined"?resolve():reject(new Error("스캐너 로딩 실패"));};
+    tag.onerror=function(){clearTimeout(timer);reject(new Error("스캐너 로딩 실패"));};document.head.appendChild(tag);
+  });
+}
+async function startScan(){
+  var host=document.getElementById("scanBox"),status=document.getElementById("barcodeScanStatus");
+  if(host.style.display==="block")return;
+  var run=++barcodeRun;
+  if(barcodeLookupController)barcodeLookupController.abort();
+  barcodeScanAccepted=false;host.style.display="block";document.getElementById("barcodeManualCode").value="";
+  status.textContent="카메라를 준비 중이에요. 바코드 숫자로도 조회할 수 있어요.";
+  await releaseBarcodeCamera();
+  if(run!==barcodeRun||barcodeScanAccepted)return;
+  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){status.textContent="이 브라우저에서는 카메라를 사용할 수 없어요. 번호를 직접 입력해주세요.";return;}
+  try{
+    await loadBarcodeScanner();if(run!==barcodeRun||barcodeScanAccepted)return;
+    var config={verbose:false};
+    if(typeof Html5QrcodeSupportedFormats!=="undefined"){var f=Html5QrcodeSupportedFormats;config.formatsToSupport=[f.EAN_13,f.EAN_8,f.UPC_A,f.UPC_E,f.ITF].filter(function(v){return typeof v==="number";});}
+    var instance=new Html5Qrcode("barcodeReader",config);scanner=instance;
+    var options={fps:12,qrbox:function(w,h){return {width:Math.max(1,Math.min(w-12,360,Math.floor(w*0.92))),height:Math.max(1,Math.min(h-12,180,Math.floor(h*0.65)))};}};
+    var onRead=function(code){acceptBarcode(code,run);};
+    scannerStart=instance.start({facingMode:"environment"},options,onRead,function(){});
+    await scannerStart;
+    if(run===barcodeRun&&!barcodeScanAccepted)status.textContent="바코드 전체를 화면 안에 넣고 초점을 맞춰주세요.";
+  }catch(e){
+    if(run===barcodeRun&&!barcodeScanAccepted){status.textContent="카메라를 열 수 없어요. 브라우저 카메라 권한을 확인하거나 번호를 직접 입력해주세요.";releaseBarcodeCamera();}
+  }
+}
+document.getElementById("mBarcode").onclick=startScan;
+document.getElementById("barcodeClose").onclick=stopScan;
+document.getElementById("barcodeManualLookup").onclick=function(){acceptBarcode(document.getElementById("barcodeManualCode").value,barcodeRun);};
+document.getElementById("barcodeManualCode").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();acceptBarcode(this.value,barcodeRun);}};
+window.addEventListener("pagehide",function(){stopScan();});
 
 // ---- 설정(⚙️) ----
 document.getElementById("settingsBtn").onclick=function(){
