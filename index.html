@@ -163,6 +163,27 @@
   .portion-excluded{opacity:.65}
   .portion-total{font-size:13px;font-weight:800;text-align:center;margin:13px 0;overflow-wrap:anywhere}
   .portion-actions{display:flex;gap:8px;align-items:stretch}
+
+  .recent-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+  .recent-head .sec-t,.recent-head .quick-t{margin:0}
+  .recent-meal{font-size:13px;font-weight:700;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:7px 9px}
+  .recent-date{font-size:11px;color:var(--muted);margin-bottom:8px}
+  .recent-wrap{display:flex;gap:8px;overflow-x:auto;padding:1px 0 5px;scroll-snap-type:x proximity}
+  .recent-food{flex:0 0 152px;min-width:0;border:1px solid var(--border);background:var(--surface);border-radius:12px;overflow:hidden;scroll-snap-align:start}
+  .recent-add{display:block;width:100%;border:0;background:transparent;color:var(--ink);text-align:left;padding:10px;cursor:pointer;font:inherit}
+  .recent-name{display:block;font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .recent-info{display:block;color:var(--muted);font-size:11px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .recent-add-label{display:block;font-size:12px;font-weight:800;color:var(--blue);margin-top:6px}
+  .recent-adjust{width:100%;border:0;border-top:1px solid var(--border);background:transparent;color:var(--ink2);font:inherit;font-size:11px;padding:7px;cursor:pointer}
+  .entry-edit{display:flex;align-items:center;justify-content:center;flex-shrink:0;min-width:42px;min-height:34px;background:var(--surface);color:var(--blue);border:1px solid var(--border);border-radius:8px;font-size:12px;font-weight:750;cursor:pointer}
+  .entry .info{cursor:pointer}
+  .edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+  .edit-field{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--ink2);min-width:0}
+  .edit-field input,.edit-field select{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px;min-width:0;width:100%}
+  .entry-editor{max-height:92dvh}.edit-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.edit-head h3{margin:0}
+  #editBg{z-index:55}.edit-hint{font-size:11px;color:var(--muted);line-height:1.5;margin:6px 0}.edit-error{font-size:12px;color:var(--crit);margin:8px 0}.edit-actions{display:flex;gap:8px;position:sticky;bottom:0;padding:10px 0;background:var(--card)}
+  .edit-details{border:1px solid var(--border);border-radius:12px;padding:10px;margin:10px 0;font-size:13px}.edit-details summary{cursor:pointer;font-weight:750}
+
 </style>
 </head>
 <body>
@@ -191,6 +212,10 @@
     </div>
   </div>
 
+  <div class="card" id="homeRecentSec" style="display:none">
+    <div class="recent-head"><div class="sec-t">최근 먹은 음식</div><select id="homeRecentMeal" class="recent-meal" aria-label="추가할 끼니"><option>아침</option><option>점심</option><option>저녁</option><option>간식</option></select></div>
+    <div id="homeRecentDate" class="recent-date"></div><div class="recent-wrap" id="homeRecentWrap"></div>
+  </div>
   <div class="card" id="fitnessCard">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
       <div><div class="sec-t" style="margin-bottom:3px">🏃 운동 연동</div><div id="fitStatus" style="font-size:12px;color:var(--muted)" role="status">연결 전</div></div>
@@ -264,6 +289,7 @@
   <div class="sheet">
     <div class="grab"></div>
     <h3>음식 추가</h3>
+    <div class="quick-sec" id="recentSec" style="display:none"><div class="recent-head"><div class="quick-t">최근 먹은 음식</div><select id="recentMeal" class="recent-meal" aria-label="추가할 끼니"><option>아침</option><option>점심</option><option>저녁</option><option>간식</option></select></div><div id="recentDate" class="recent-date"></div><div class="recent-wrap" id="recentWrap"></div></div>
     <div class="methods">
       <div class="method primary" id="mPhoto"><span class="mi">📸</span><div class="mt">사진</div><div class="md">AI 자동</div></div>
       <div class="method" id="mBarcode"><span class="mi">🏷</span><div class="mt">바코드</div><div class="md">제품 조회</div></div>
@@ -276,12 +302,28 @@
     </div>
     <div id="photoResult"></div>
     <div class="quick-sec"><div class="quick-t">⭐ 자주 먹는 것 <span style="font-weight:500;color:var(--muted)">· 톡 누르면 섭취량 확인</span></div><div class="qwrap" id="favWrap"></div></div>
-    <div class="quick-sec" id="recentSec"><div class="quick-t">🕐 최근</div><div class="qwrap" id="recentWrap"></div></div>
     <input class="search" id="search" placeholder="🔍 검색 (별을 눌러 즐겨찾기)">
     <div id="qlist"></div>
   </div>
 </div>
 
+<div class="sheet-bg" id="editBg" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <div class="sheet entry-editor">
+    <div class="grab"></div>
+    <div class="edit-head"><h3 id="editTitle">음식 수정</h3><button type="button" id="editClose" class="portion-btn" aria-label="수정 닫기">닫기 ×</button></div>
+    <form id="entryEditForm" novalidate>
+      <label class="edit-field">음식명<input type="text" id="editName" maxlength="200" required></label>
+      <div class="edit-grid"><label class="edit-field">날짜<input type="date" id="editDate" required></label><label class="edit-field">끼니<select id="editMeal"><option>아침</option><option>점심</option><option>저녁</option><option>간식</option></select></label></div>
+      <label class="edit-field">실제 먹은 양<input type="text" id="editServing" maxlength="240" placeholder="예: 100g, 1개, 반 그릇" required></label>
+      <p class="edit-hint" id="editBaseHint"></p>
+      <div class="portion-quick" id="editRatio"><button type="button" class="portion-btn" data-ratio="0.5">절반</button><button type="button" class="portion-btn" data-ratio="0.75">3/4</button><button type="button" class="portion-btn" data-ratio="1">기존 양</button><button type="button" class="portion-btn" data-ratio="1.5">1.5배</button><button type="button" class="portion-btn" data-ratio="2">2배</button></div>
+      <div class="edit-grid" id="editCore"></div>
+      <details class="edit-details"><summary>나머지 영양성분 수정</summary><div class="edit-grid" id="editExtra"></div></details>
+      <div id="editError" class="edit-error" role="status"></div>
+      <div class="edit-actions"><button type="button" id="editCancel" class="portion-btn">취소</button><button type="submit" class="portion-btn portion-primary" id="editSave">수정 저장</button></div>
+    </form>
+  </div>
+</div>
 <div id="scanBox" style="display:none;position:fixed;inset:0;z-index:60;background:var(--surface);color:var(--ink);overflow:auto;padding:16px;padding-top:max(16px,env(safe-area-inset-top));box-sizing:border-box">
   <div style="max-width:480px;margin:auto">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
@@ -347,7 +389,7 @@ function parseD(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
 
 // ---------- 저장/불러오기 (기기에 저장) ----------
 var SKEY="sikdan_v1";
-function save(){try{localStorage.setItem(SKEY,JSON.stringify(store));toast();if(window.sikdanFitLink)window.sikdanFitLink.push(true);}catch(e){}}
+function save(){try{localStorage.setItem(SKEY,JSON.stringify(store));}catch(e){return false;}toast();try{if(window.sikdanFitLink)window.sikdanFitLink.push(true);}catch(e){}return true;}
 function load(){
   try{var s=JSON.parse(localStorage.getItem(SKEY));if(s&&s.days)return s;}catch(e){}
   var seed={seq:100,favs:[14,3,4,5,7,6],days:{}};
@@ -372,7 +414,7 @@ var MICROS=[
 var view=dstr(new Date());
 if(!store.days[view])store.days[view]=[];
 var conds={lipid:false,gout:false};
-var recent=[];
+var quickMealDate="",quickMeal="",entryEditState=null;
 
 function dayLog(){return store.days[view]||[];}
 function toast(){var t=document.getElementById("savedToast");t.classList.add("show");setTimeout(function(){t.classList.remove("show");},900);}
@@ -381,7 +423,7 @@ function totals(list){var t={kcal:0};KEYS.forEach(function(k){t[k]=0;});
 function meal(){var h=new Date().getHours();return h<10?"아침":h<15?"점심":h<21?"저녁":"간식";}
 function addFood(i){if(!store.days[view])store.days[view]=[];
   store.days[view].push(Object.assign(toObj(DB[i]),{id:store.seq++,meal:meal()}));
-  recent=[i].concat(recent.filter(function(x){return x!==i;})).slice(0,6);save();render();}
+  save();render();}
 function delEntry(id){store.days[view]=dayLog().filter(function(e){return e.id!=id;});save();render();}
 
 function weekInfo(){
@@ -442,13 +484,12 @@ function renderTrend(){
   }
   var cur=wkStat(0),prev=wkStat(-1),rep=document.getElementById("trendReport");
   if(!cur.cnt){rep.innerHTML="이번 주 기록이 아직 없어요.";return;}
-  var deficit=target-cur.avg,pace=Math.round(deficit*7/7700*100)/100;
+  var difference=cur.avg-target;
   var cmp=prev.cnt?Math.round(cur.avg-prev.avg):null;
   var parts=["이번 주 평균 <b>"+Math.round(cur.avg).toLocaleString("ko-KR")+"kcal</b>"+(cmp!==null?" (지난주 대비 "+(cmp>=0?"+":"-")+Math.abs(cmp).toLocaleString("ko-KR")+")":"")];
-  if(deficit>0)parts.push("하루 평균 <b>"+Math.round(deficit).toLocaleString("ko-KR")+"kcal 적자</b> → 이 페이스면 주당 약 <b>"+pace+"kg 감량</b> 🎯");
-  else parts.push("평균이 목표를 <b>"+Math.round(-deficit).toLocaleString("ko-KR")+"kcal 초과</b> — 남은 날 가볍게");
+  if(difference!==0)parts.push("설정 목표와 차이 <b>"+(difference>0?"+":"−")+Math.round(Math.abs(difference)).toLocaleString("ko-KR")+"kcal</b>");
   parts.push("단백질 달성 <b>"+cur.pOk+"/"+cur.cnt+"일</b>");
-  rep.innerHTML="📈 "+parts.join(" · ")+'<br><span style="color:var(--muted);font-size:11px">※ 기록한 날 기준 평균 · 감량 페이스는 지방 1kg≈7,700kcal 가정 추정치</span>';
+  rep.innerHTML="📈 "+parts.join(" · ")+'<br><span style="color:var(--muted);font-size:11px">※ 기록한 날 기준 평균 · 누락된 식사가 있을 수 있으며 감량 속도를 의미하지 않아요.</span>';
 }
 
 function render(){
@@ -478,7 +519,7 @@ function render(){
     ["transfat","트랜스지방","g","limit",conds.lipid],["purine","퓨린","mg","limit",conds.gout]];
   document.getElementById("health").innerHTML=hi.filter(function(h){return h[4];}).map(function(h){
     return nutRow(h[1],t[h[0]],TARGETS[h[0]],h[2],h[3],"var(--muted)",true);}).join("");
-  renderLog(t);renderSupps();renderMicros();renderTrend();if(window.renderSikdanWorkout)window.renderSikdanWorkout();
+  renderLog(t);renderRecent();renderSupps();renderMicros();renderTrend();if(window.renderSikdanWorkout)window.renderSikdanWorkout();
 }
 function renderMicros(){
   var taken=store.suppTaken[view]||{};
@@ -533,12 +574,14 @@ function renderLog(t){
     if(!meals[m].length)return;
     html+='<div class="mlabel">'+m+'</div>';
     meals[m].forEach(function(e){
-      html+='<div class="entry"><div class="emo">'+e.emo+'</div><div class="info">'+
-        '<div class="en">'+e.name+'</div><div class="es">'+e.serving+' · 단백 '+fmt(e.protein)+'g</div></div>'+
-        '<div class="kc">'+e.kcal+'</div><button class="del" data-id="'+e.id+'">×</button></div>';});
+      var safeId=photoEscape(e.id);
+      html+='<div class="entry"><div class="emo">'+photoEscape(e.emo||"🍽")+'</div><div class="info" data-edit-id="'+safeId+'">'+
+        '<div class="en">'+photoEscape(e.name)+'</div><div class="es">'+photoEscape(e.serving)+' · 단백 '+fmt(e.protein||0)+'g</div></div>'+
+        '<div class="kc">'+fmt(e.kcal)+'</div><button type="button" class="entry-edit" data-edit-id="'+safeId+'">수정</button><button type="button" class="del" aria-label="음식 삭제" data-id="'+safeId+'">×</button></div>';});
   });
   document.getElementById("log").innerHTML=html||'<div style="color:var(--muted);font-size:13px;padding:10px 0;">기록 없음 — 아래 ＋로 추가</div>';
   document.querySelectorAll(".del").forEach(function(b){b.onclick=function(){delEntry(b.dataset.id);};});
+  document.querySelectorAll("[data-edit-id]").forEach(function(b){b.onclick=function(){openEntryEdit(view,b.dataset.editId);};});
 }
 
 document.getElementById("prev").onclick=function(){var d=parseD(view);d.setDate(d.getDate()-1);view=dstr(d);if(!store.days[view])store.days[view]=[];render();};
@@ -552,9 +595,8 @@ sb.onclick=function(e){if(e.target===sb)sb.classList.remove("open");};
 function chipHTML(i){var f=DB[i];return '<div class="qchip" data-i="'+i+'"><div class="qc-n">'+f[0]+' '+f[1]+'</div><div class="qc-k"><b>＋</b> 단백 '+f[5]+' · '+f[3]+'kcal</div></div>';}
 function buildQuick(){
   document.getElementById("favWrap").innerHTML=store.favs.map(function(i){return chipHTML(i);}).join("");
-  var rs=document.getElementById("recentSec");
-  if(recent.length){rs.style.display="";document.getElementById("recentWrap").innerHTML=recent.map(function(i){return chipHTML(i);}).join("");}else rs.style.display="none";
-  document.querySelectorAll(".qchip").forEach(function(c){c.onclick=function(){previewDBFood(+c.dataset.i);};});
+  renderRecent();
+  document.querySelectorAll("#favWrap .qchip").forEach(function(c){c.onclick=function(){previewDBFood(+c.dataset.i);};});
 }
 document.getElementById("search").oninput=function(){qlist(this.value.trim());};
 function qlist(q){
@@ -588,6 +630,130 @@ document.getElementById("exportBtn").onclick=function(){
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="식단기록.csv";a.click();
 };
 
+
+// ---------- 실제 음식 기록 재사용 및 수정 ----------
+var EDIT_FIELDS=[["kcal","칼로리","kcal"],["carb","탄수화물","g"],["protein","단백질","g"],["fat","지방","g"],["satfat","포화지방","g"],["transfat","트랜스지방","g"],["chol","콜레스테롤","mg"],["sugar","당류","g"],["fiber","식이섬유","g"],["sodium","나트륨","mg"],["purine","퓨린","mg"]];
+var MEALS=["아침","점심","저녁","간식"];
+function recentFoods(days,limit){
+  var out=[],seen=new Set();
+  Object.keys(days||{}).filter(function(d){return /^\d{4}-\d{2}-\d{2}$/.test(d)&&d<=dstr(new Date());}).sort().reverse().some(function(date){
+    var list=Array.isArray(days[date])?days[date]:[];
+    for(var i=list.length-1;i>=0;i--){
+      var e=list[i];if(!e||!String(e.name||"").trim())continue;
+      var key=String(e.name).trim().toLowerCase()+"\u0001"+String(e.serving||"").trim().toLowerCase();
+      if(seen.has(key))continue;seen.add(key);out.push({date:date,entry:e});
+      if(out.length>=limit)return true;
+    }
+    return false;
+  });return out;
+}
+function recordMeal(){
+  if(quickMealDate!==view||!MEALS.includes(quickMeal)){quickMealDate=view;quickMeal=view===dstr(new Date())?meal():"간식";}
+  return quickMeal;
+}
+function recordId(){
+  var max=Number.isSafeInteger(store.seq)&&store.seq>=1?store.seq:1;
+  Object.keys(store.days).forEach(function(d){(store.days[d]||[]).forEach(function(e){var id=Number(e.id);if(Number.isSafeInteger(id)&&id>=max)max=id+1;});});
+  store.seq=max+1;return max;
+}
+function commitRecord(target,entry,source){
+  // Update only the chosen entry. New copies get a new ID; rollback if local storage fails.
+  var priorSeq=store.seq,priorTarget=store.days[target],priorSource=source?store.days[source.date]:null;
+  if(source){
+    var index=Array.isArray(priorSource)?priorSource.indexOf(source.entry):-1;
+    if(index<0){throw new Error("기록이 변경되었어요. 닫고 다시 열어주세요.");}
+    if(target===source.date){store.days[target]=priorSource.map(function(e,i){return i===index?entry:e;});}
+    else{store.days[source.date]=priorSource.filter(function(e,i){return i!==index;});store.days[target]=(priorTarget||[]).concat([entry]);}
+  }else{entry=Object.assign({},entry,{id:recordId()});store.days[target]=(priorTarget||[]).concat([entry]);}
+  if(!save()){
+    store.seq=priorSeq;if(priorTarget===undefined)delete store.days[target];else store.days[target]=priorTarget;
+    if(source&&target!==source.date)store.days[source.date]=priorSource;
+    throw new Error("기기에 저장하지 못했어요. 저장 공간을 확인해주세요.");
+  }
+  render();
+}
+function repeatFood(row){
+  try{commitRecord(view,Object.assign({},row.entry,{meal:recordMeal()}),null);}catch(e){alert(e.message||"저장하지 못했어요.");}
+}
+function renderRecent(){
+  var rows=recentFoods(store.days,10),selected=recordMeal();
+  [["homeRecentSec","homeRecentWrap","homeRecentMeal","homeRecentDate"],["recentSec","recentWrap","recentMeal","recentDate"]].forEach(function(ids){
+    var sec=document.getElementById(ids[0]),wrap=document.getElementById(ids[1]),select=document.getElementById(ids[2]),date=document.getElementById(ids[3]);
+    if(!sec||!wrap||!select||!date)return;
+    sec.style.display=rows.length?"":"none";if(!rows.length)return;
+    select.value=selected;date.textContent=view+" · 같은 양은 ＋ 바로 추가";
+    select.onchange=function(){quickMeal=select.value;quickMealDate=view;["homeRecentMeal","recentMeal"].forEach(function(id){document.getElementById(id).value=quickMeal;});};
+    wrap.innerHTML=rows.map(function(row,i){var e=row.entry;return '<div class="recent-food"><button type="button" class="recent-add" data-repeat="'+i+'" aria-label="'+photoEscape(e.name+" "+e.serving+" 다시 추가")+'"><span class="recent-name">'+photoEscape((e.emo||"🍽")+" "+e.name)+'</span><span class="recent-info">'+photoEscape(e.serving||"")+'</span><span class="recent-info">'+fmt(e.kcal||0)+'kcal · 단백 '+fmt(e.protein||0)+'g</span><span class="recent-add-label">＋ 바로 추가</span></button><button type="button" class="recent-adjust" data-repeat-edit="'+i+'">양·영양 수정 후 추가</button></div>';}).join("");
+    wrap.querySelectorAll("[data-repeat]").forEach(function(btn){btn.onclick=function(){repeatFood(rows[Number(btn.dataset.repeat)]);};});
+    wrap.querySelectorAll("[data-repeat-edit]").forEach(function(btn){btn.onclick=function(){openRepeatEdit(rows[Number(btn.dataset.repeat)]);};});
+  });
+}
+function editNumber(value){if(value===null||value===undefined||String(value).trim()==="")return null;var n=Number(value);return Number.isFinite(n)&&n>=0?n:null;}
+function editMeasure(label){
+  var m=String(label||"").split(" · 수정:")[0].trim().replace(/\s*\(\d+(?:\.\d+)?%\s*(?:섭취)?\)\s*$/,"").match(/^(\d+(?:\.\d+)?)\s*(g|kg|ml|L|ℓ|개|인분|회|스쿱|알|공기|그릇|장|조각|컵|병|봉지|팩)$/i);
+  if(!m||Number(m[1])<=0)return null;
+  var n=Number(m[1]),u=m[2].toLowerCase();
+  if(u==="kg"){n*=1000;u="g";}else if(u==="l"||u==="ℓ"){n*=1000;u="ml";}
+  return {value:n,unit:u};
+}
+function editScaled(base,ratio){
+  var o=Object.assign({},base),m=editMeasure(base.serving);
+  var note=String(base.serving||"").indexOf(" · 수정:"),tail=note>=0?String(base.serving).slice(note):"";
+  if(ratio===1)o.serving=base.serving;
+  else if(m)o.serving=String(Math.round(m.value*ratio*1000)/1000)+m.unit+tail;
+  else o.serving=String(base.serving||"기존 양")+" × "+String(Math.round(ratio*1000)/1000);
+  EDIT_FIELDS.forEach(function(f){var v=editNumber(base[f[0]]);o[f[0]]=v===null?null:f[0]==="kcal"?Math.round(v*ratio):Math.round(v*ratio*100)/100;});
+  return o;
+}
+function editEl(id){return document.getElementById(id);}
+function fillEditNutrients(o){EDIT_FIELDS.forEach(function(f){var v=editNumber(o[f[0]]);editEl("edit-n-"+f[0]).value=v===null?"":String(v);});}
+function beginEntryEdit(base,source,target,selectedMeal){
+  entryEditState={base:Object.assign({},base),source:source,lastServing:String(base.serving||"")};
+  editEl("editTitle").textContent=source?"먹은 음식 수정":"최근 음식 다시 추가";
+  editEl("editSave").textContent=source?"수정 저장":"기록 추가";
+  editEl("editName").value=base.name||"";editEl("editServing").value=base.serving||"";
+  editEl("editDate").value=target;editEl("editMeal").value=MEALS.includes(selectedMeal)?selectedMeal:"간식";
+  editEl("editBaseHint").textContent="기존 양: "+(base.serving||"미등록")+" · 비율 버튼이나 같은 단위의 양 변경 시 영양값을 비례 계산해요. 직접 영양값도 수정할 수 있어요.";
+  fillEditNutrients(base);editEl("editError").textContent="";editEl("editBg").classList.add("open");editEl("editBg").querySelector(".sheet").scrollTop=0;
+}
+function openEntryEdit(date,id){
+  var e=(store.days[date]||[]).find(function(x){return String(x.id)===String(id);});if(!e)return;
+  beginEntryEdit(e,{date:date,entry:e},date,e.meal);
+}
+function openRepeatEdit(row){beginEntryEdit(row.entry,null,view,recordMeal());}
+function closeEntryEdit(){entryEditState=null;editEl("editBg").classList.remove("open");}
+function applyEditRatio(ratio,serving){
+  if(!entryEditState||!Number.isFinite(ratio)||ratio<=0)return;
+  var o=editScaled(entryEditState.base,ratio);
+  if(serving!==undefined)o.serving=serving;
+  editEl("editServing").value=o.serving;entryEditState.lastServing=o.serving;fillEditNutrients(o);editEl("editError").textContent="";
+}
+function onServingChanged(){
+  if(!entryEditState)return;
+  var s=editEl("editServing").value.trim();if(s===entryEditState.lastServing)return;
+  entryEditState.lastServing=s;
+  var before=editMeasure(entryEditState.base.serving),after=editMeasure(s);
+  if(before&&after&&before.unit===after.unit)applyEditRatio(after.value/before.value,s);
+}
+editEl("editCore").innerHTML=EDIT_FIELDS.slice(0,4).map(editFieldHTML).join("");
+editEl("editExtra").innerHTML=EDIT_FIELDS.slice(4).map(editFieldHTML).join("");
+function editFieldHTML(f){return '<label class="edit-field">'+f[1]+' ('+f[2]+')<input id="edit-n-'+f[0]+'" type="number" inputmode="decimal" min="0" step="any" placeholder="'+(f[0]==="kcal"?"필수":"미등록")+'"></label>';}
+editEl("editBg").onclick=function(e){if(e.target===this)closeEntryEdit();};
+editEl("editCancel").onclick=editEl("editClose").onclick=closeEntryEdit;
+editEl("editRatio").querySelectorAll("[data-ratio]").forEach(function(btn){btn.onclick=function(){applyEditRatio(Number(btn.dataset.ratio));};});
+editEl("editServing").onchange=onServingChanged;
+editEl("entryEditForm").onsubmit=function(e){
+  e.preventDefault();if(!entryEditState)return;onServingChanged();
+  var st=entryEditState,target=editEl("editDate").value,name=editEl("editName").value.trim(),serving=editEl("editServing").value.trim(),selectedMeal=editEl("editMeal").value,error=editEl("editError");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(target)||!name||!serving||!MEALS.includes(selectedMeal)){error.textContent="음식명, 날짜, 끼니, 먹은 양을 확인해주세요.";return;}
+  var updated=Object.assign({},st.base,{name:name,serving:serving,meal:selectedMeal});
+  for(var i=0;i<EDIT_FIELDS.length;i++){
+    var key=EDIT_FIELDS[i][0],input=editEl("edit-n-"+key),v=editNumber(input.value);
+    if(input.validity.badInput||input.value!==""&&v===null||key==="kcal"&&v===null){error.textContent=EDIT_FIELDS[i][1]+" 값을 0 이상의 숫자로 입력해주세요.";return;}
+    updated[key]=v===null?null:key==="kcal"?Math.round(v):v;
+  }
+  try{commitRecord(target,updated,st.source);closeEntryEdit();if(view!==target){view=target;render();}}catch(err){error.textContent=err.message||"저장하지 못했어요.";}
+};
 render();
 
 // ================= 사진 AI + 바코드 실동작 =================
@@ -748,7 +914,6 @@ function previewDBFood(i){
   if(!DB[i])return;
   photoRunId++;
   showPortionEditor([toObj(DB[i])],{note:"기본 음식 영양값 · 먹은 양을 확인하세요.",onCommit:function(items){
-    recent=[i].concat(recent.filter(function(x){return x!==i;})).slice(0,6);
     items.forEach(addCustom);
   }});
 }
