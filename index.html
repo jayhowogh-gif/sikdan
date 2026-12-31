@@ -106,11 +106,12 @@
 
   .methods{display:flex;gap:8px;margin-bottom:16px;}
   .method{flex:1;border:1px solid var(--border);background:var(--surface);border-radius:13px;padding:13px 6px;
-    text-align:center;cursor:pointer;transition:.12s;}
+    text-align:center;cursor:pointer;transition:.12s;min-width:0;color:var(--ink);font-family:inherit;}
+  button.method{appearance:none;}
   .method:active{transform:scale(.97);}
   .method .mi{font-size:22px;display:block;}
-  .method .mt{font-size:12px;font-weight:800;margin-top:4px;}
-  .method .md{font-size:10px;color:var(--muted);margin-top:1px;}
+  .method .mt{display:block;font-size:12px;font-weight:800;margin-top:4px;}
+  .method .md{display:block;font-size:10px;color:var(--muted);margin-top:1px;}
   .method.primary{background:color-mix(in srgb,var(--blue) 10%,transparent);border-color:color-mix(in srgb,var(--blue) 35%,transparent);}
 
   .quick-sec{margin-bottom:14px;}
@@ -287,6 +288,7 @@
 
 <div class="addbtn"><button id="openSheet">＋ 음식 추가</button></div>
 <input type="file" id="photoInput" accept="image/*" capture="environment" class="hidden">
+<input type="file" id="galleryInput" accept="image/*" class="hidden">
 <div class="saved" id="savedToast">저장됨 ✓</div>
 
 <div class="sheet-bg" id="sheetBg">
@@ -296,7 +298,8 @@
     <div class="intake-time"><label class="edit-field">먹은 시각 (한국 시간)<input id="addTime" type="time" aria-label="먹은 시각"></label><label class="edit-field">끼니<select id="addMeal"><option>아침</option><option>점심</option><option>저녁</option><option>간식</option></select></label><button type="button" class="portion-btn" id="addTimeNow">지금</button></div><p id="addTimeHint" class="intake-hint"></p>
     <div class="quick-sec" id="recentSec" style="display:none"><div class="recent-head"><div class="quick-t">최근 먹은 음식</div><select id="recentMeal" class="recent-meal" aria-label="추가할 끼니"><option>아침</option><option>점심</option><option>저녁</option><option>간식</option></select></div><div id="recentDate" class="recent-date"></div><div class="recent-wrap" id="recentWrap"></div></div>
     <div class="methods">
-      <div class="method primary" id="mPhoto"><span class="mi">📸</span><div class="mt">사진</div><div class="md">AI 자동</div></div>
+      <button type="button" class="method primary" id="mPhoto"><span class="mi">📸</span><span class="mt">촬영</span><span class="md">AI 분석</span></button>
+      <button type="button" class="method primary" id="mGallery"><span class="mi">🖼️</span><span class="mt">사진첩</span><span class="md">AI 분석</span></button>
       <div class="method" id="mBarcode"><span class="mi">🏷</span><div class="mt">바코드</div><div class="md">제품 조회</div></div>
       <div class="method" id="mManual"><span class="mi">🔍</span><div class="mt">직접</div><div class="md">검색·선택</div></div>
     </div>
@@ -637,7 +640,7 @@ function qlist(q){
   document.querySelectorAll(".star").forEach(function(s){s.onclick=function(e){e.stopPropagation();var i=+s.dataset.star,k=store.favs.indexOf(i);if(k>=0)store.favs.splice(k,1);else store.favs.unshift(i);save();buildQuick();qlist(document.getElementById("search").value.trim());};});
 }
 
-document.getElementById("mPhoto").onclick=function(){document.getElementById("photoInput").click();};
+
 document.getElementById("mBarcode").onclick=function(){showCapture("barcode");};
 document.getElementById("mManual").onclick=function(){document.getElementById("search").focus();};
 function showCapture(kind,url){
@@ -963,6 +966,7 @@ function addCustom(o){commitRecord(view,{emo:o.emo||"🍽",name:o.name||"음식"
 // ---- 사진 → AI ----
 var photoRunId=0;
 document.getElementById("mPhoto").onclick=function(){document.getElementById("photoInput").click();};
+document.getElementById("mGallery").onclick=function(){document.getElementById("galleryInput").click();};
 document.getElementById("mManual").onclick=function(){document.getElementById("search").focus();};
 
 // 사진은 브라우저에서 크기를 줄여 JPEG로 변환한 뒤 선택한 AI에만 전송한다.
@@ -977,14 +981,14 @@ function readPhotoFile(file,mime){
     var reader=new FileReader();
     var timer=setTimeout(function(){reader.abort();reject(new Error("사진을 읽는 시간이 초과됐어요. 다시 선택해주세요."));},15000);
     reader.onload=function(){clearTimeout(timer);var raw=String(reader.result||"").split(",")[1];if(!raw)return reject(new Error("사진 데이터가 비어 있어요."));resolve({dataUrl:"data:"+mime+";base64,"+raw,mime:mime});};
-    reader.onerror=reader.onabort=function(){clearTimeout(timer);reject(new Error("사진 파일을 읽지 못했어요. 다시 촬영해주세요."));};
+    reader.onerror=reader.onabort=function(){clearTimeout(timer);reject(new Error("사진 파일을 읽지 못했어요. 다시 선택하거나 촬영해주세요."));};
     reader.readAsDataURL(file);
   });
 }
 async function preparePhoto(file,provider){
   if(!file||!file.size)throw new Error("사진 파일이 비어 있어요.");
   var mime=photoMime(file);
-  if(!mime)throw new Error("지원하지 않는 사진 형식이에요. JPG 또는 PNG로 촬영해주세요.");
+  if(!mime)throw new Error("지원하지 않는 사진 형식이에요. JPG 또는 PNG 사진을 선택하거나 촬영해주세요.");
   var url=URL.createObjectURL(file);
   try{
     var img=await new Promise(function(resolve,reject){
@@ -1046,7 +1050,7 @@ function photoParseResult(raw){
   var obj;
   try{obj=parseJSON(raw.trim());}catch(e){throw new Error("AI 응답을 읽을 수 없어요. 사진을 다시 분석해주세요.");}
   if(!obj||Array.isArray(obj)||typeof obj!=="object")throw new Error("AI 응답 형식이 올바르지 않아요.");
-  if(obj.hasFood===false)throw new Error("사진에서 음식을 확인하지 못했어요. 음식이 잘 보이게 다시 촬영해주세요.");
+  if(obj.hasFood===false)throw new Error("사진에서 음식을 확인하지 못했어요. 음식이 잘 보이는 사진을 선택하거나 다시 촬영해주세요.");
   if(typeof obj.name!=="string"||!obj.name.trim())throw new Error("AI 응답에 음식명이 없어요.");
   var required=["kcal","carb","protein","fat"];
   required.forEach(function(k){
@@ -1062,20 +1066,22 @@ function photoParseResult(raw){
   obj.serving=String(obj.serving||"추정 1인분").replace(/[<>&]/g,"").trim().slice(0,140);
   return obj;
 }
-document.getElementById("photoInput").onchange=async function(e){
+async function handlePhotoSelection(e){
   var file=e.target.files&&e.target.files[0];if(!file)return;e.target.value="";
   var run=++photoRunId,cfg=aiCfg();
   cfg.provider=cfg.provider||"gemini";cfg.key=(cfg.key||"").trim();
   if(!cfg.key){errCard("사진 자동인식을 쓰려면 <b>⚙️ 설정에서 선택한 AI의 API 키</b>를 저장해주세요.");return;}
-  loadingCard("촬영한 사진 준비 중");
+  loadingCard("사진 준비 중");
   try{
     var prepared=await preparePhoto(file,cfg.provider);
     if(run!==photoRunId||!sb.classList.contains("open"))return;
     await analyzePhoto(cfg,prepared.dataUrl,prepared.mime,run);
   }catch(err){
-    if(run===photoRunId&&sb.classList.contains("open"))errCard("사진 분석 실패: "+photoEscape(err&&err.message||err)+"<br>다시 촬영하거나 설정을 확인해주세요.");
+    if(run===photoRunId&&sb.classList.contains("open"))errCard("사진 분석 실패: "+photoEscape(err&&err.message||err)+"<br>다시 촬영하거나 사진첩에서 선택해주세요. 설정도 확인해주세요.");
   }
-};
+}
+document.getElementById("photoInput").onchange=handlePhotoSelection;
+document.getElementById("galleryInput").onchange=handlePhotoSelection;
 async function analyzePhoto(cfg,dataUrl,mime,run){
   loadingCard("AI가 사진 분석 중");
   var pendingCard=document.getElementById("photoResult").firstElementChild;
