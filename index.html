@@ -182,6 +182,9 @@
   .edit-field input,.edit-field select{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px;min-width:0;width:100%}
   .entry-editor{max-height:92dvh}.edit-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.edit-head h3{margin:0}
   #editBg{z-index:55}.edit-hint{font-size:11px;color:var(--muted);line-height:1.5;margin:6px 0}.edit-error{font-size:12px;color:var(--crit);margin:8px 0}.edit-actions{display:flex;gap:8px;position:sticky;bottom:0;padding:10px 0;background:var(--card)}
+  .intake-time{display:flex;align-items:flex-end;gap:8px;margin:0 0 13px;padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+  .intake-time .edit-field{flex:1}.intake-time input,.intake-time select{padding:8px;min-height:38px;font-size:14px}.intake-hint{font-size:11px;color:var(--muted);margin:-6px 0 12px}
+  .time-noted{font-size:11px;color:var(--blue);font-weight:750}.fit-timing{border-top:1px solid var(--border);padding-top:10px;margin-top:10px;font-size:12px;line-height:1.6;color:var(--ink2)}.fit-timing-row{padding:6px 0;border-bottom:1px solid var(--grid)}.fit-timing-row:last-child{border-bottom:0}
   .edit-details{border:1px solid var(--border);border-radius:12px;padding:10px;margin:10px 0;font-size:13px}.edit-details summary{cursor:pointer;font-weight:750}
 
 </style>
@@ -227,9 +230,10 @@
       <div style="background:var(--page);border-radius:10px;padding:11px 8px"><div style="color:var(--muted);font-size:12px">러닝 거리</div><b id="fitDistance" style="font-size:18px">—</b><small> km</small></div>
     </div>
     <p id="fitNote" style="font-size:12px;color:var(--muted);margin-top:9px;line-height:1.5">가민과 운동 앱의 기록을 날짜별로 표시합니다. 섭취 목표에서 운동 칼로리를 자동 차감하지 않아요.</p>
+    <div id="fitTiming" class="fit-timing" hidden></div>
     <details style="font-size:12px;color:var(--ink2);margin-top:10px">
       <summary style="cursor:pointer;font-weight:700">연동 도움말 · 파일 교환</summary>
-      <p style="margin:8px 0;line-height:1.5">같은 브라우저에서 두 앱을 열어 두면 요약이 갱신됩니다. 앱이 닫혀 있으면 마지막 동기화 값만 표시됩니다. 음식명·사진·API 키는 보내지 않습니다. 새 창 연결이 안 되면 요약 파일을 교환하세요.</p>
+      <p style="margin:8px 0;line-height:1.5">같은 브라우저에서 두 앱을 열어 두면 요약이 갱신됩니다. 앱이 닫혀 있으면 마지막 동기화 값만 표시됩니다. 음식명·사진·API 키는 보내지 않습니다. 마지막 섭취 시각과 같은 시각의 영양 합계, 운동 시작·종료 추정 시각만 요약에 포함됩니다. 새 창 연결이 안 되면 요약 파일을 교환하세요.</p>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         <button id="fitExport" type="button" style="border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink);padding:8px;font-weight:700">식단 요약 파일</button>
         <button id="fitImport" type="button" style="border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink);padding:8px;font-weight:700">운동 요약 불러오기</button>
@@ -289,6 +293,7 @@
   <div class="sheet">
     <div class="grab"></div>
     <h3>음식 추가</h3>
+    <div class="intake-time"><label class="edit-field">먹은 시각 (한국 시간)<input id="addTime" type="time" aria-label="먹은 시각"></label><label class="edit-field">끼니<select id="addMeal"><option>아침</option><option>점심</option><option>저녁</option><option>간식</option></select></label><button type="button" class="portion-btn" id="addTimeNow">지금</button></div><p id="addTimeHint" class="intake-hint"></p>
     <div class="quick-sec" id="recentSec" style="display:none"><div class="recent-head"><div class="quick-t">최근 먹은 음식</div><select id="recentMeal" class="recent-meal" aria-label="추가할 끼니"><option>아침</option><option>점심</option><option>저녁</option><option>간식</option></select></div><div id="recentDate" class="recent-date"></div><div class="recent-wrap" id="recentWrap"></div></div>
     <div class="methods">
       <div class="method primary" id="mPhoto"><span class="mi">📸</span><div class="mt">사진</div><div class="md">AI 자동</div></div>
@@ -314,6 +319,7 @@
     <form id="entryEditForm" novalidate>
       <label class="edit-field">음식명<input type="text" id="editName" maxlength="200" required></label>
       <div class="edit-grid"><label class="edit-field">날짜<input type="date" id="editDate" required></label><label class="edit-field">끼니<select id="editMeal"><option>아침</option><option>점심</option><option>저녁</option><option>간식</option></select></label></div>
+      <div class="edit-grid"><label class="edit-field">먹은 시각 (한국 시간)<input type="time" id="editTime"></label><div class="edit-field" style="justify-content:end"><button type="button" id="editTimeClear" class="portion-btn">시각 모름 / 지우기</button></div></div>
       <label class="edit-field">실제 먹은 양<input type="text" id="editServing" maxlength="240" placeholder="예: 100g, 1개, 반 그릇" required></label>
       <p class="edit-hint" id="editBaseHint"></p>
       <div class="portion-quick" id="editRatio"><button type="button" class="portion-btn" data-ratio="0.5">절반</button><button type="button" class="portion-btn" data-ratio="0.75">3/4</button><button type="button" class="portion-btn" data-ratio="1">기존 양</button><button type="button" class="portion-btn" data-ratio="1.5">1.5배</button><button type="button" class="portion-btn" data-ratio="2">2배</button></div>
@@ -387,6 +393,14 @@ function fmt(n){return (Math.round(n*10)/10).toLocaleString("ko-KR");}
 function dstr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function parseD(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
 
+function koreaToday(now){return new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).format(now||new Date());}
+function koreaTime(now){return new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Seoul",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(now||new Date());}
+function validEatenTime(t){return typeof t==="string"&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t);}
+function defaultEatenTime(date){return date===koreaToday()?koreaTime():null;}
+function eatenMillis(date,time){if(!validEatenTime(time)||!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;var n=Date.parse(date+"T"+time+":00+09:00");return Number.isFinite(n)?n:null;}
+function selectedAddTime(date){var el=document.getElementById("addTime");return sb&&sb.classList.contains("open")&&addContextDate===date&&el?validEatenTime(el.value)?el.value:null:defaultEatenTime(date);}
+
+
 // ---------- 저장/불러오기 (기기에 저장) ----------
 var SKEY="sikdan_v1";
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(store));}catch(e){return false;}toast();try{if(window.sikdanFitLink)window.sikdanFitLink.push(true);}catch(e){}return true;}
@@ -411,19 +425,18 @@ var MICROS=[
  ["비타민 B12","2.4μg",["multi"]],["나이아신","16mg",["multi"]],["마그네슘","360mg",["multi"]],
  ["철","10mg",["multi"]],["칼슘","800mg",[]],["칼륨","3,500mg",[]]
 ];
-var view=dstr(new Date());
+var view=koreaToday();
 if(!store.days[view])store.days[view]=[];
 var conds={lipid:false,gout:false};
-var quickMealDate="",quickMeal="",entryEditState=null;
+var quickMealDate="",quickMeal="",quickMealExplicit=false,entryEditState=null,addContextDate="",lastKnownToday=koreaToday();
 
 function dayLog(){return store.days[view]||[];}
 function toast(){var t=document.getElementById("savedToast");t.classList.add("show");setTimeout(function(){t.classList.remove("show");},900);}
 function totals(list){var t={kcal:0};KEYS.forEach(function(k){t[k]=0;});
   (list||dayLog()).forEach(function(e){t.kcal+=e.kcal;KEYS.forEach(function(k){t[k]+=e[k]||0;});});return t;}
-function meal(){var h=new Date().getHours();return h<10?"아침":h<15?"점심":h<21?"저녁":"간식";}
+function meal(time){var h=Number((validEatenTime(time)?time:koreaTime()).slice(0,2));return h<10?"아침":h<15?"점심":h<21?"저녁":"간식";}
 function addFood(i){if(!store.days[view])store.days[view]=[];
-  store.days[view].push(Object.assign(toObj(DB[i]),{id:store.seq++,meal:meal()}));
-  save();render();}
+  commitRecord(view,Object.assign(toObj(DB[i]),{meal:recordMeal(),eatenTime:selectedAddTime(view)}),null); }
 function delEntry(id){store.days[view]=dayLog().filter(function(e){return e.id!=id;});save();render();}
 
 function weekInfo(){
@@ -493,7 +506,7 @@ function renderTrend(){
 }
 
 function render(){
-  var d=parseD(view),W=["일","월","화","수","목","금","토"],td=dstr(new Date());
+  var d=parseD(view),W=["일","월","화","수","목","금","토"],td=koreaToday();
   document.getElementById("date").textContent=(view===td?"오늘 · ":"")+(d.getMonth()+1)+"/"+d.getDate()+" ("+W[d.getDay()]+")";
   var t=totals();
   var pct=Math.min(t.kcal/TARGETS.kcal,1),circ=2*Math.PI*51,ring=document.getElementById("ring");
@@ -573,10 +586,10 @@ function renderLog(t){
   ["아침","점심","저녁","간식"].forEach(function(m){
     if(!meals[m].length)return;
     html+='<div class="mlabel">'+m+'</div>';
-    meals[m].forEach(function(e){
+    meals[m].slice().sort(function(a,b){return (validEatenTime(a.eatenTime)?a.eatenTime:"99:99").localeCompare(validEatenTime(b.eatenTime)?b.eatenTime:"99:99");}).forEach(function(e){
       var safeId=photoEscape(e.id);
       html+='<div class="entry"><div class="emo">'+photoEscape(e.emo||"🍽")+'</div><div class="info" data-edit-id="'+safeId+'">'+
-        '<div class="en">'+photoEscape(e.name)+'</div><div class="es">'+photoEscape(e.serving)+' · 단백 '+fmt(e.protein||0)+'g</div></div>'+
+        '<div class="en">'+photoEscape(e.name)+'</div><div class="es"><span class="time-noted">'+(validEatenTime(e.eatenTime)?e.eatenTime:'시각 미기록')+'</span> · '+photoEscape(e.serving)+' · 단백 '+fmt(e.protein||0)+'g</div></div>'+
         '<div class="kc">'+fmt(e.kcal)+'</div><button type="button" class="entry-edit" data-edit-id="'+safeId+'">수정</button><button type="button" class="del" aria-label="음식 삭제" data-id="'+safeId+'">×</button></div>';});
   });
   document.getElementById("log").innerHTML=html||'<div style="color:var(--muted);font-size:13px;padding:10px 0;">기록 없음 — 아래 ＋로 추가</div>';
@@ -589,9 +602,23 @@ document.getElementById("next").onclick=function(){var d=parseD(view);d.setDate(
 document.querySelectorAll(".cchip").forEach(function(c){c.onclick=function(){conds[c.dataset.cond]=!conds[c.dataset.cond];c.dataset.on=conds[c.dataset.cond]?"1":"0";render();};});
 
 var sb=document.getElementById("sheetBg");
-function openSheet(){photoRunId++;sb.classList.add("open");document.getElementById("search").value="";document.getElementById("photoResult").innerHTML="";buildQuick();qlist("");}
+function openSheet(){rolloverToday();photoRunId++;initAddTime();sb.classList.add("open");document.getElementById("search").value="";document.getElementById("photoResult").innerHTML="";buildQuick();qlist("");}
 document.getElementById("openSheet").onclick=openSheet;
 sb.onclick=function(e){if(e.target===sb)sb.classList.remove("open");};
+
+function chooseMeal(value){if(!MEALS.includes(value))return;quickMeal=value;quickMealDate=view;quickMealExplicit=true;["homeRecentMeal","recentMeal","addMeal"].forEach(function(id){var el=document.getElementById(id);if(el)el.value=value;});refreshPortionTimeHint();}
+function refreshPortionTimeHint(){var el=document.getElementById("portionTimeLabel");if(el)el.textContent="섭취 "+(selectedAddTime(view)||"시각 미기록")+" · 끼니 "+recordMeal()+" (상단에서 수정)";}
+function rolloverToday(){var t=koreaToday();if(t===lastKnownToday)return;if(sb.classList.contains("open")||document.getElementById("editBg").classList.contains("open")||document.getElementById("scanBox").style.display==="block")return;var previous=lastKnownToday;lastKnownToday=t;if(view===previous){view=t;if(!store.days[view])store.days[view]=[];render();}}
+function initAddTime(){
+  addContextDate=view;var t=document.getElementById("addTime");t.value=defaultEatenTime(view)||"";
+  document.getElementById("addTimeNow").disabled=view!==koreaToday();
+  document.getElementById("addMeal").value=recordMeal();
+  document.getElementById("addTimeHint").textContent=view+" 기록 · "+(view===koreaToday()?"실제 먹은 시각이 다르면 변경하세요.":"정확한 시각을 모르면 비워 두세요.");
+}
+document.getElementById("addMeal").onchange=function(){chooseMeal(this.value);};
+document.getElementById("addTimeNow").onclick=function(){if(view===koreaToday()){var t=koreaTime();document.getElementById("addTime").value=t;chooseMeal(meal(t));}};
+document.getElementById("addTime").onchange=function(){if(validEatenTime(this.value))chooseMeal(meal(this.value));else refreshPortionTimeHint();};
+
 function chipHTML(i){var f=DB[i];return '<div class="qchip" data-i="'+i+'"><div class="qc-n">'+f[0]+' '+f[1]+'</div><div class="qc-k"><b>＋</b> 단백 '+f[5]+' · '+f[3]+'kcal</div></div>';}
 function buildQuick(){
   document.getElementById("favWrap").innerHTML=store.favs.map(function(i){return chipHTML(i);}).join("");
@@ -622,10 +649,10 @@ function showCapture(kind,url){
 }
 
 document.getElementById("exportBtn").onclick=function(){
-  var head=["날짜","끼니","음식","양","칼로리"].concat(KEYS);
+  var head=["날짜","섭취시각(KST)","끼니","음식","양","칼로리"].concat(KEYS);
   var rows=[head.join(",")];
   Object.keys(store.days).sort().forEach(function(dt){(store.days[dt]||[]).forEach(function(e){
-    rows.push([dt,e.meal,e.name,e.serving,e.kcal].concat(KEYS.map(function(k){return e[k];})).join(","));});});
+    rows.push([dt,validEatenTime(e.eatenTime)?e.eatenTime:"",e.meal,e.name,e.serving,e.kcal].concat(KEYS.map(function(k){return e[k];})).map(function(v){return '"'+String(v===null||v===undefined?"":v).replace(/"/g,'""')+'"';}).join(","));});});
   var blob=new Blob(["﻿"+rows.join("\n")],{type:"text/csv;charset=utf-8"});
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="식단기록.csv";a.click();
 };
@@ -636,9 +663,9 @@ var EDIT_FIELDS=[["kcal","칼로리","kcal"],["carb","탄수화물","g"],["prote
 var MEALS=["아침","점심","저녁","간식"];
 function recentFoods(days,limit){
   var out=[],seen=new Set();
-  Object.keys(days||{}).filter(function(d){return /^\d{4}-\d{2}-\d{2}$/.test(d)&&d<=dstr(new Date());}).sort().reverse().some(function(date){
-    var list=Array.isArray(days[date])?days[date]:[];
-    for(var i=list.length-1;i>=0;i--){
+  Object.keys(days||{}).filter(function(d){return /^\d{4}-\d{2}-\d{2}$/.test(d)&&d<=koreaToday();}).sort().reverse().some(function(date){
+    var list=Array.isArray(days[date])?days[date].slice().reverse().sort(function(a,b){return (validEatenTime(b&&b.eatenTime)?b.eatenTime:"").localeCompare(validEatenTime(a&&a.eatenTime)?a.eatenTime:"");}):[];
+    for(var i=0;i<list.length;i++){
       var e=list[i];if(!e||!String(e.name||"").trim())continue;
       var key=String(e.name).trim().toLowerCase()+"\u0001"+String(e.serving||"").trim().toLowerCase();
       if(seen.has(key))continue;seen.add(key);out.push({date:date,entry:e});
@@ -648,7 +675,8 @@ function recentFoods(days,limit){
   });return out;
 }
 function recordMeal(){
-  if(quickMealDate!==view||!MEALS.includes(quickMeal)){quickMealDate=view;quickMeal=view===dstr(new Date())?meal():"간식";}
+  if(quickMealDate!==view||!MEALS.includes(quickMeal)){quickMealDate=view;quickMealExplicit=false;}
+  if(!quickMealExplicit)quickMeal=view===koreaToday()?meal():"간식";
   return quickMeal;
 }
 function recordId(){
@@ -673,7 +701,7 @@ function commitRecord(target,entry,source){
   render();
 }
 function repeatFood(row){
-  try{commitRecord(view,Object.assign({},row.entry,{meal:recordMeal()}),null);}catch(e){alert(e.message||"저장하지 못했어요.");}
+  try{commitRecord(view,Object.assign({},row.entry,{meal:recordMeal(),eatenTime:selectedAddTime(view)}),null);}catch(e){alert(e.message||"저장하지 못했어요.");}
 }
 function renderRecent(){
   var rows=recentFoods(store.days,10),selected=recordMeal();
@@ -681,8 +709,8 @@ function renderRecent(){
     var sec=document.getElementById(ids[0]),wrap=document.getElementById(ids[1]),select=document.getElementById(ids[2]),date=document.getElementById(ids[3]);
     if(!sec||!wrap||!select||!date)return;
     sec.style.display=rows.length?"":"none";if(!rows.length)return;
-    select.value=selected;date.textContent=view+" · 같은 양은 ＋ 바로 추가";
-    select.onchange=function(){quickMeal=select.value;quickMealDate=view;["homeRecentMeal","recentMeal"].forEach(function(id){document.getElementById(id).value=quickMeal;});};
+    select.value=selected;date.textContent=view+" · 같은 양은 ＋ 바로 추가"+(view===koreaToday()?" · 현재 시각 기본":" · 시각 선택 또는 미기록");
+    select.onchange=function(){chooseMeal(select.value);};
     wrap.innerHTML=rows.map(function(row,i){var e=row.entry;return '<div class="recent-food"><button type="button" class="recent-add" data-repeat="'+i+'" aria-label="'+photoEscape(e.name+" "+e.serving+" 다시 추가")+'"><span class="recent-name">'+photoEscape((e.emo||"🍽")+" "+e.name)+'</span><span class="recent-info">'+photoEscape(e.serving||"")+'</span><span class="recent-info">'+fmt(e.kcal||0)+'kcal · 단백 '+fmt(e.protein||0)+'g</span><span class="recent-add-label">＋ 바로 추가</span></button><button type="button" class="recent-adjust" data-repeat-edit="'+i+'">양·영양 수정 후 추가</button></div>';}).join("");
     wrap.querySelectorAll("[data-repeat]").forEach(function(btn){btn.onclick=function(){repeatFood(rows[Number(btn.dataset.repeat)]);};});
     wrap.querySelectorAll("[data-repeat-edit]").forEach(function(btn){btn.onclick=function(){openRepeatEdit(rows[Number(btn.dataset.repeat)]);};});
@@ -712,7 +740,7 @@ function beginEntryEdit(base,source,target,selectedMeal){
   editEl("editTitle").textContent=source?"먹은 음식 수정":"최근 음식 다시 추가";
   editEl("editSave").textContent=source?"수정 저장":"기록 추가";
   editEl("editName").value=base.name||"";editEl("editServing").value=base.serving||"";
-  editEl("editDate").value=target;editEl("editMeal").value=MEALS.includes(selectedMeal)?selectedMeal:"간식";
+  editEl("editDate").value=target;editEl("editMeal").value=MEALS.includes(selectedMeal)?selectedMeal:"간식";editEl("editTime").value=source?(validEatenTime(base.eatenTime)?base.eatenTime:""):(selectedAddTime(target)||"");
   editEl("editBaseHint").textContent="기존 양: "+(base.serving||"미등록")+" · 비율 버튼이나 같은 단위의 양 변경 시 영양값을 비례 계산해요. 직접 영양값도 수정할 수 있어요.";
   fillEditNutrients(base);editEl("editError").textContent="";editEl("editBg").classList.add("open");editEl("editBg").querySelector(".sheet").scrollTop=0;
 }
@@ -742,11 +770,13 @@ editEl("editBg").onclick=function(e){if(e.target===this)closeEntryEdit();};
 editEl("editCancel").onclick=editEl("editClose").onclick=closeEntryEdit;
 editEl("editRatio").querySelectorAll("[data-ratio]").forEach(function(btn){btn.onclick=function(){applyEditRatio(Number(btn.dataset.ratio));};});
 editEl("editServing").onchange=onServingChanged;
+editEl("editTimeClear").onclick=function(){editEl("editTime").value="";};
 editEl("entryEditForm").onsubmit=function(e){
   e.preventDefault();if(!entryEditState)return;onServingChanged();
   var st=entryEditState,target=editEl("editDate").value,name=editEl("editName").value.trim(),serving=editEl("editServing").value.trim(),selectedMeal=editEl("editMeal").value,error=editEl("editError");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(target)||!name||!serving||!MEALS.includes(selectedMeal)){error.textContent="음식명, 날짜, 끼니, 먹은 양을 확인해주세요.";return;}
-  var updated=Object.assign({},st.base,{name:name,serving:serving,meal:selectedMeal});
+  var time=editEl("editTime").value;if(time&&!validEatenTime(time)){error.textContent="섭취 시각을 확인해주세요.";return;}
+  var updated=Object.assign({},st.base,{name:name,serving:serving,meal:selectedMeal,eatenTime:time||null});
   for(var i=0;i<EDIT_FIELDS.length;i++){
     var key=EDIT_FIELDS[i][0],input=editEl("edit-n-"+key),v=editNumber(input.value);
     if(input.validity.badInput||input.value!==""&&v===null||key==="kcal"&&v===null){error.textContent=EDIT_FIELDS[i][1]+" 값을 0 이상의 숫자로 입력해주세요.";return;}
@@ -755,6 +785,7 @@ editEl("entryEditForm").onsubmit=function(e){
   try{commitRecord(target,updated,st.source);closeEntryEdit();if(view!==target){view=target;render();}}catch(err){error.textContent=err.message||"저장하지 못했어요.";}
 };
 render();
+window.addEventListener("focus",rolloverToday);document.addEventListener("visibilitychange",rolloverToday);setInterval(rolloverToday,60000);
 
 // ================= 사진 AI + 바코드 실동작 =================
 var VKEY="sikdan_ai";
@@ -831,6 +862,7 @@ function showPortionEditor(items,options){
   var targetDate=options.targetDate||view,run=++portionEditSeq,pr=document.getElementById("photoResult"),states=items.map(function(o){return {base:Object.assign({},o),percent:100,change:"",busy:false,corrected:false,error:""};});
   pr.innerHTML='<div class="photobox portion-box" id="portionEditor"><div class="pt">🍽 실제 먹은 양 확인</div>'+
     '<p class="portion-hint">'+photoEscape(options.note||"분량을 확인하고 필요한 경우 재료나 소스를 수정하세요.")+'</p>'+
+    '<div class="edit-hint" id="portionTimeLabel"></div>'+
     '<div id="portionItems">'+states.map(function(st,i){
       return '<div class="portion-item" data-portion-index="'+i+'"><div class="portion-title"><b class="portion-name"></b><span class="portion-serving"></span></div>'+
         '<div class="portion-quick">'+PORTION_QUICK.map(function(p){return portionButton(p[1],false,'data-percent="'+p[0]+'" aria-pressed="false"');}).join("")+'</div>'+
@@ -846,6 +878,7 @@ function showPortionEditor(items,options){
   function active(){return run===portionEditSeq&&root.isConnected&&sb.classList.contains("open");}
   function readState(i){var st=states[i],card=cards[i];st.percent=portionPct(card.querySelector(".portion-percent").value);st.change=card.querySelector(".portion-change").value.trim();}
   function refresh(){
+    var timeLabel=root.querySelector("#portionTimeLabel");if(timeLabel)timeLabel.textContent="섭취 "+(selectedAddTime(targetDate)||"시각 미기록")+" · 끼니 "+recordMeal()+" (상단에서 수정)";
     var count=0,kcal=0,carb=0,protein=0,fat=0,blocked=false;
     states.forEach(function(st,i){
       var card=cards[i],valid=st.percent!==null,excluded=valid&&st.percent===0;
@@ -923,11 +956,9 @@ function showResultCard(obj,note,options){
 function loadingCard(msg){document.getElementById("photoResult").innerHTML='<div class="photobox"><div class="pt">⏳ '+msg+'</div><p style="color:var(--muted)">잠시만요…</p></div>';document.querySelector(".sheet").scrollTop=0;}
 function errCard(msg){document.getElementById("photoResult").innerHTML='<div class="photobox"><div class="pt">⚠️ 안 됐어요</div><p>'+msg+'</p></div>';document.querySelector(".sheet").scrollTop=0;}
 function num(x){x=parseFloat(x);return isNaN(x)?0:Math.round(x*10)/10;}
-function addCustom(o){if(!store.days[view])store.days[view]=[];
-  store.days[view].push({emo:o.emo||"🍽",name:o.name||"음식",serving:o.serving||"1인분",kcal:Math.round(num(o.kcal)),
+function addCustom(o){commitRecord(view,{emo:o.emo||"🍽",name:o.name||"음식",serving:o.serving||"1인분",kcal:Math.round(num(o.kcal)),
     carb:num(o.carb),protein:num(o.protein),fat:num(o.fat),satfat:num(o.satfat),transfat:num(o.transfat),
-    chol:num(o.chol),sugar:num(o.sugar),fiber:num(o.fiber),sodium:num(o.sodium),purine:num(o.purine),id:store.seq++,meal:meal()});
-  save();render();}
+    chol:num(o.chol),sugar:num(o.sugar),fiber:num(o.fiber),sodium:num(o.sodium),purine:num(o.purine),meal:recordMeal(),eatenTime:selectedAddTime(view)},null);}
 
 // ---- 사진 → AI ----
 var photoRunId=0;
@@ -1428,6 +1459,6 @@ document.getElementById("setSave").onclick=function(){
 document.getElementById("setClear").onclick=function(){document.getElementById("setKey").value="";setAiCfg({});toast();};
 </script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-<script src="./fitness-link-v1.js"></script>
+<script src="./fitness-link-v1.js?v=20261231-time"></script>
 </body>
 </html>
